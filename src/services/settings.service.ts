@@ -8,11 +8,17 @@ function withDefaults(saved: DocumentData | undefined) {
     return {
         privacy: { ...defaultSettings.privacy, ...saved?.privacy },
         preferences: { ...defaultSettings.preferences, ...saved?.preferences },
+        onboarding: { ...defaultSettings.onboarding, ...saved?.onboarding },
         notifications: {
             ...defaultSettings.notifications,
             ...saved?.notifications,
         },
     };
+}
+
+/** Opções de privacidade de um usuário (o que ele salvou por cima dos padrões). */
+export function privacyOf(userData: DocumentData | undefined) {
+    return { ...defaultSettings.privacy, ...userData?.settings?.privacy };
 }
 
 export async function getSettings(userId: string) {

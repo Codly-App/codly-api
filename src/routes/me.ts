@@ -4,6 +4,7 @@ import { writeLimiter } from "../middlewares/rateLimit";
 import { updateNameSchema } from "../schemas/me.schema";
 import { getSummary } from "../services/summary.service";
 import { ensureUser, updateUserName } from "../services/users.service";
+import { deleteAccount } from "../services/account.service";
 import { updateSettingsSchema } from "../schemas/settings.schema";
 import { getSettings, updateSettings } from "../services/settings.service";
 
@@ -71,4 +72,16 @@ meRouter.patch("/me/settings", writeLimiter, async (req, res) => {
     await ensureUser(user);
 
     res.json(await updateSettings(user.id, patch));
+});
+
+meRouter.delete("/me", writeLimiter, async (req, res) => {
+    const user = req.user;
+
+    if (!user) {
+        throw new HttpError(401, "Token não informado.");
+    }
+
+    await deleteAccount(user.id);
+
+    res.status(204).end();
 });

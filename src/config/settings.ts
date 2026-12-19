@@ -13,6 +13,12 @@ export const defaultSettings = {
         soundEffects: true,
         reduceMotion: false,
     },
+    // Primeiro acesso: objetivo e experiência escolhidos no onboarding
+    onboarding: {
+        completed: false,
+        goal: "career" as string,
+        experience: "none" as string,
+    },
     notifications: {
         dailyReminder: true,
         achievements: true,

@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
 import { HttpError } from "../errors/HttpError";
+import { newAchievements } from "./achievements.service";
 import { isLocked, requiredPlanOf } from "./courses.service";
 import { toDayKey, todayKey, yesterdayKey } from "./day.service";
 import { getUserPlan } from "./subscriptions.service";
@@ -61,7 +62,12 @@ export async function completeLesson(
 
         // Lição que o aluno já fez: não paga XP de novo
         if (order <= done) {
-            return { xpEarned: 0, alreadyDone: true, lessonsDone: done };
+            return {
+                xpEarned: 0,
+                alreadyDone: true,
+                lessonsDone: done,
+                newAchievements: [],
+            };
         }
 
         if (order > done + 1) {
@@ -83,6 +89,17 @@ export async function completeLesson(
                 ? Number(stats.dailyXp ?? 0)
                 : 0;
 
+        const unlocked: string[] = Array.isArray(stats.achievements)
+            ? stats.achievements
+            : [];
+        const earned = newAchievements({
+            unlocked,
+            xp: Number(stats.xp ?? 0) + xp,
+            totalLessons: Number(stats.totalLessons ?? 0) + 1,
+            streak: Math.max(streak, 1),
+            courseFinished: order >= Number(course.lessonsTotal ?? 0),
+        });
+
         tx.set(
             progressRef,
             { lessonsDone: order, updatedAt: FieldValue.serverTimestamp() },
@@ -97,10 +114,22 @@ export async function completeLesson(
                 lastStudyDate: today,
                 dailyXp: dailyXp + xp,
                 dailyXpDate: today,
+                ...(earned.length > 0
+                    ? {
+                          achievements: FieldValue.arrayUnion(
+                              ...earned.map((item) => item.id),
+                          ),
+                      }
+                    : {}),
             },
             { merge: true },
         );
 
-        return { xpEarned: xp, alreadyDone: false, lessonsDone: order };
+        return {
+            xpEarned: xp,
+            alreadyDone: false,
+            lessonsDone: order,
+            newAchievements: earned,
+        };
     });
 }

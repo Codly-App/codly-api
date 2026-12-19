@@ -1,4 +1,4 @@
-import type { Timestamp } from "firebase-admin/firestore";
+import type { DocumentData, Timestamp } from "firebase-admin/firestore";
 import { levels } from "../config/levels";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,4 +29,11 @@ export function toDayKey(value: unknown): string | null {
     }
 
     return null;
+}
+/** Sequência que vale hoje: volta a 0 se o aluno não estudou ontem nem hoje. */
+export function currentStreak(stats: DocumentData | undefined): number {
+    const last = toDayKey(stats?.lastStudyDate);
+    const alive = last === todayKey() || last === yesterdayKey();
+
+    return alive ? Number(stats?.streak ?? 0) : 0;
 }

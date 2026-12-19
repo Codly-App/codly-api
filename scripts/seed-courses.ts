@@ -16,7 +16,7 @@ const courses = [
         title: "JavaScript do zero",
         description: "Variáveis, funções e lógica para começar a programar.",
         iconKey: "javascript",
-        lessonsTotal: 30,
+        lessonsTotal: 24,
         requiredPlan: "free",
         order: 2,
     },

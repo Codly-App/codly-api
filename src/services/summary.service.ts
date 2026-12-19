@@ -1,7 +1,8 @@
-import type { Timestamp } from "firebase-admin/firestore";
+import { FieldValue, type Timestamp } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
 import { levels } from "../config/levels";
+import { listAchievements } from "./achievements.service";
 import { todayKey, toDayKey, yesterdayKey } from "./day.service";
 import { getUserPlan } from "./subscriptions.service";
 
@@ -25,6 +26,14 @@ export async function getSummary(userId: string) {
 
     const stats = statsSnap.data();
     const user = userSnap.data();
+
+    // Marca o aluno como ativo (é o que mostra "online" para os amigos)
+    if (Date.now() - millisOf(user?.lastActiveAt) > levels.activityWriteMs) {
+        await userSnap.ref.set(
+            { lastActiveAt: FieldValue.serverTimestamp() },
+            { merge: true },
+        );
+    }
 
     const today = todayKey();
     const yesterday = yesterdayKey();
@@ -83,6 +92,9 @@ export async function getSummary(userId: string) {
             nextLevelXp: levels.xpPerLevel,
         },
         dailyGoal: { earnedXp, targetXp },
+        achievements: listAchievements(
+            Array.isArray(stats?.achievements) ? stats.achievements : [],
+        ),
         courses,
     };
 }

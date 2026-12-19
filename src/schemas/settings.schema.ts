@@ -27,6 +27,14 @@ export const updateSettingsSchema = z
             })
             .partial()
             .strict(),
+        onboarding: z
+            .object({
+                completed: z.boolean(),
+                goal: z.enum(["career", "school", "hobby"]),
+                experience: z.enum(["none", "some", "experienced"]),
+            })
+            .partial()
+            .strict(),
         notifications: z
             .object({
                 dailyReminder: z.boolean(),

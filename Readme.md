@@ -81,7 +81,8 @@ codly-api/
 ├─ package.json
 ├─ tsconfig.json
 ├─ scripts/
-│  └─ seed-courses.ts
+│  ├─ seed-courses.ts
+│  └─ seed-lessons.ts
 └─ src/
    ├─ server.ts
    ├─ app.ts
@@ -91,6 +92,7 @@ codly-api/
    │  ├─ plans.ts
    │  ├─ levels.ts
    │  ├─ settings.ts
+   │  ├─ achievements.ts
    │  ├─ collections.ts
    │  ├─ firebase.ts
    │  └─ supabase.ts
@@ -106,6 +108,8 @@ codly-api/
    │  ├─ health.ts
    │  ├─ me.ts
    │  ├─ courses.ts
+   │  ├─ lessons.ts
+   │  ├─ friends.ts
    │  └─ users.ts
    ├─ services/
    │  ├─ users.service.ts
@@ -114,12 +118,22 @@ codly-api/
    │  ├─ subscriptions.service.ts
    │  ├─ courses.service.ts
    │  ├─ summary.service.ts
+   │  ├─ lessons.service.ts
+   │  ├─ day.service.ts
+   │  ├─ achievements.service.ts
+   │  ├─ friendships.service.ts
+   │  ├─ friends.service.ts
+   │  ├─ ranking.service.ts
+   │  ├─ publicUser.service.ts
+   │  ├─ account.service.ts
    │  └─ settings.service.ts
    ├─ schemas/
    │  ├─ common.schema.ts
    │  ├─ me.schema.ts
    │  ├─ courses.schema.ts
    │  ├─ users.schema.ts
+   │  ├─ lessons.schema.ts
+   │  ├─ friends.schema.ts
    │  └─ settings.schema.ts
    └─ types/
       └─ express.d.ts
@@ -133,6 +147,7 @@ codly-api/
 | `src/config/security.ts` | Limites de segurança em um só lugar: tamanho do corpo, tamanho do token, timeout e limites de requisições. |
 | `src/config/plans.ts` | Regras de planos: os dois planos (`free` e `pro`) e seus níveis, o limite de cursos ativos de cada um, o plano inicial e a duração do período de teste. |
 | `src/config/levels.ts` | Regras de nível e de meta diária: quantos XP vale cada nível (500), as metas aceitas (20, 50 e 100 XP), a meta padrão (50) e o fuso usado para contar o dia (Brasília). |
+| `src/config/achievements.ts` | As 4 conquistas (primeira lição, 7 dias seguidos, 1000 XP e curso concluído), com título e descrição. |
 | `src/config/settings.ts` | Valores padrão das configurações do usuário (privacidade, preferências e notificações), usados enquanto ele não mudou nada. |
 | `src/config/collections.ts` | Nomes das coleções do Firestore (`users`, `courses`, `progress`...) em um só lugar, para não repetir texto solto nas rotas. |
 | `src/config/firebase.ts` | Inicia o Firebase Admin e exporta o Firestore (`db`) e o Auth (`firebaseAuth`). |
@@ -143,15 +158,24 @@ codly-api/
 | `src/middlewares/requestLogger.ts` | Registra método, rota, status e tempo de cada requisição, sem query string nem cabeçalhos. |
 | `src/middlewares/error.ts` | Resposta para rota inexistente (`404`) e tratamento central de erros (`400`, `401`, `403`, `413` e `500`), com log. |
 | `src/routes/` | Só HTTP: lê a requisição, chama um serviço e devolve a resposta. Cada arquivo agrupa as rotas de um assunto, e o `index.ts` junta todas. Sem regra de negócio. |
+| `src/services/lessons.service.ts` | Conclui uma lição (`completeLesson`). Lê a lição em `lessons`, confere o plano do curso e, **dentro de uma transação**, confere que o curso está ativo e que a lição é a próxima do aluno. Soma o XP da lição, atualiza a sequência (continua se estudou ontem, volta a 1 se pulou um dia) e o XP do dia, avança `lessonsDone` e confere as conquistas novas (devolvidas em `newAchievements`). Lição que o aluno já fez não paga XP de novo. |
+| `src/services/day.service.ts` | Conta de dias no fuso de Brasília (`todayKey`, `yesterdayKey`, `toDayKey`), usada pelo resumo e pelas lições. |
 | `src/services/users.service.ts` | Cria e mantém o usuário: perfil, estatísticas e assinatura no Firestore, e o vínculo com o Supabase. |
-| `src/services/usersSearch.service.ts` | Busca usuários por início do nome ou pelo código (uid) exato, sem o próprio usuário, e devolve só dados públicos (`uid`, `name`, `avatarUrl`). No máximo 20 resultados. |
+| `src/services/usersSearch.service.ts` | Busca usuários por início do nome ou pelo código (uid) exato, sem o próprio usuário, e devolve só dados públicos (`uid`, `name`, `avatarUrl`) mais a `relation` com quem buscou. Quem desligou os pedidos de amizade só aparece para quem já tem vínculo com ele. No máximo 20 resultados. |
+| `src/services/friendships.service.ts` | Pedidos e amizades (coleção `friendships`): enviar pedido (recusa a si mesmo, quem não aceita pedidos e pedidos repetidos; se a outra pessoa já tinha pedido, aceita), aceitar, recusar, cancelar e desfazer. |
+| `src/services/friends.service.ts` | Lista os amigos e os pedidos. De cada amigo mostra o XP e só o que ele deixou ver: online (usou o app nos últimos 5 minutos), sequência e curso atual. O que foi escondido vai como `null`. |
+| `src/services/ranking.service.ts` | Ranking por XP, entre amigos ou geral (os 20 primeiros entre os 100 de maior XP). Deixa de fora quem desligou "aparecer no ranking" (menos o próprio aluno, que sempre se vê) e devolve a posição de quem pediu. |
+| `src/services/publicUser.service.ts` | Monta o usuário público (`uid`, `name`, `avatarUrl`), sem e-mail nem campos internos. |
+| `src/services/achievements.service.ts` | Decide quais conquistas o aluno acabou de ganhar (`newAchievements`) e lista todas marcando as que ele tem. |
+| `src/services/account.service.ts` | Exclui a conta: apaga progresso, amizades, perfil, estatísticas e assinatura no Firestore, a linha do Supabase e, por último, o login no Firebase Auth. Pode ser repetido se algum passo falhar. |
 | `src/services/supabaseUsers.service.ts` | Cria ou atualiza o usuário na tabela `users` do Supabase e devolve o seu `id`. |
 | `src/services/subscriptions.service.ts` | Descobre o plano que vale agora para o usuário (`getUserPlan`). Plano desconhecido, teste vencido ou assinatura inativa voltam para o gratuito. |
 | `src/services/courses.service.ts` | Lista os cursos com o progresso do usuário e o motivo da trava, e adiciona ou remove um curso conferindo o plano e o limite dentro de uma transação. |
-| `src/services/summary.service.ts` | Monta o resumo do aluno para a tela inicial e o perfil: plano, XP, nível, sequência, meta do dia (a escolhida nas preferências, ou 50 XP) e cursos ativos (o curso mexido por último vem primeiro). A sequência volta a 0 se o aluno não estudou ontem nem hoje, e o XP do dia só vale se for de hoje. |
+| `src/services/summary.service.ts` | Monta o resumo do aluno para a tela inicial e o perfil: plano, XP, nível, sequência, meta do dia (a escolhida nas preferências, ou 50 XP) cursos ativos (o curso mexido por último vem primeiro) e a lista de conquistas. Também marca o aluno como ativo (`lastActiveAt`, no máximo a cada 2 minutos), que é o que mostra "online" para os amigos. A sequência volta a 0 se o aluno não estudou ontem nem hoje, e o XP do dia só vale se for de hoje. |
 | `src/services/settings.service.ts` | Lê e grava as configurações do usuário no campo `settings` do documento dele. Devolve sempre o conjunto completo (o que ele salvou por cima dos padrões) e, ao gravar, junta campo a campo sem apagar o resto. |
-| `src/schemas/` | Schemas do Zod que validam o corpo, os parâmetros e a query das requisições (`me.schema.ts` para o nome, `courses.schema.ts` para o id do curso, `users.schema.ts` para a busca e `settings.schema.ts` para as configurações: só campos conhecidos, e a meta diária só com os valores permitidos). |
+| `src/schemas/` | Schemas do Zod que validam o corpo, os parâmetros e a query das requisições (`me.schema.ts` para o nome, `courses.schema.ts` para o id do curso, `users.schema.ts` para a busca, `lessons.schema.ts` para os ids do curso e da lição e `settings.schema.ts` para as configurações: só campos conhecidos, e a meta diária só com os valores permitidos). |
 | `scripts/seed-courses.ts` | Grava o catálogo inicial de cursos no Firestore. Pode rodar mais de uma vez sem duplicar. |
+| `scripts/seed-lessons.ts` | Grava as 24 lições do curso `sql-basico` (ordem, tipo e XP: 10 por lição e 25 por desafio) na coleção `lessons`. **Sem rodar esse script, concluir uma lição responde `404`.** Pode rodar mais de uma vez. Os ids precisam ser os mesmos da trilha do app. |
 | `src/types/` | Tipos globais, como o `req.user` adicionado ao Express. |
 
 ## Rotas
@@ -160,16 +184,23 @@ codly-api/
 | --- | --- | --- | --- |
 | `GET` | `/health` | Pública | Confirma que a API está no ar. |
 | `GET` | `/me` | Com token | Devolve o perfil do usuário logado (`id`, `name`, `email`, `photoURL`, `tema`, `metaDiaria`). Na primeira chamada, cria o usuário no Supabase e o perfil, as estatísticas e a assinatura no Firestore. |
-| `GET` | `/me/summary` | Com token | Resumo do aluno: `plan`, `stats` (`xp`, `streak`, `level`, `levelXp`, `nextLevelXp`), `dailyGoal` (`earnedXp`, `targetXp`) e `courses` ativos com `lessonsDone` e `lessonsTotal`. Cria o usuário no primeiro acesso. |
-| `GET` | `/me/settings` | Com token | Devolve as configurações: `privacy`, `preferences` (`dailyGoalXp`, `soundEffects`, `reduceMotion`) e `notifications`. O que o usuário nunca mudou vem com o valor padrão. |
+| `GET` | `/me/summary` | Com token | Resumo do aluno: `plan`, `stats` (`xp`, `streak`, `level`, `levelXp`, `nextLevelXp`), `dailyGoal` (`earnedXp`, `targetXp`), `achievements` (as 4 conquistas com `unlocked`) e `courses` ativos com `lessonsDone` e `lessonsTotal`. Cria o usuário no primeiro acesso. |
+| `GET` | `/me/settings` | Com token | Devolve as configurações: `privacy`, `preferences` (`dailyGoalXp`, `soundEffects`, `reduceMotion`), `onboarding` (`completed`, `goal`, `experience`) e `notifications`. O que o usuário nunca mudou vem com o valor padrão. |
 | `PATCH` | `/me/settings` | Com token | Altera só os campos enviados (por grupo). Recusa campo desconhecido e meta diária fora de 20, 50 e 100 (`400`). Devolve o conjunto completo. |
-| `GET` | `/users/search?q=` | Com token | Busca pessoas pelo começo do nome ou pelo código (`uid`) exato. `q` precisa ter de 2 a 80 letras (`400` se for menor). Devolve até 20 resultados com `uid`, `name` e `avatarUrl`, sem o próprio usuário. Ainda **não** respeita a opção `allowFriendRequests` de quem desligou os pedidos de amizade. |
+| `GET` | `/users/search?q=` | Com token | Busca pessoas pelo começo do nome ou pelo código (`uid`) exato. `q` precisa ter de 2 a 80 letras (`400` se for menor). Devolve até 20 resultados com `uid`, `name`, `avatarUrl` e `relation` (`none`, `friend`, `sent` ou `received`), sem o próprio usuário e sem quem desligou os pedidos de amizade. |
+| `GET` | `/friends` | Com token | `friends` (com `xp` e, se a pessoa deixou, `online`, `streak` e `currentCourse`), `received` e `sent`. |
+| `POST` | `/friends/requests` | Com token | Corpo `{ "uid": "..." }`. Envia o pedido. `400` para si mesmo, `403` se a pessoa não aceita pedidos, `404` se não existe e `409` se já são amigos ou o pedido já foi enviado. Se ela já tinha pedido para você, aceita. |
+| `POST` | `/friends/requests/:uid/accept` e `/decline` | Com token | Aceita ou recusa um pedido recebido (`404` se não há pedido). |
+| `DELETE` | `/friends/:uid` | Com token | Desfaz a amizade ou cancela um pedido enviado. |
+| `GET` | `/ranking?scope=friends\|all` | Com token | Ranking por XP: `entries` (posição, nome, nível, XP e `isMe`) e `me`. Respeita a opção de aparecer no ranking. |
+| `DELETE` | `/me` | Com token | Exclui a conta e todos os dados (Firestore, Supabase e login). Sem volta. |
 | `PATCH` | `/me` | Com token | Altera o nome (2 a 50 letras). Grava no Supabase, no Firestore (`nome` e `name`) e no Firebase Auth e, se um passo falhar, desfaz os anteriores. |
 | `GET` | `/courses` | Com token | Lista os cursos publicados com `lessonsDone`, `enrolled` e `lockReason` (`plan`, `limit` ou `null`). |
 | `PUT` | `/me/courses/:courseId` | Com token | Adiciona o curso. `403` se o curso é exclusivo do Pro ou se o limite de cursos do plano foi atingido, `404` se não existe. Repetir o pedido não dá erro. |
 | `DELETE` | `/me/courses/:courseId` | Com token | Remove o curso da lista do usuário e mantém o progresso salvo. Sempre permitido. |
+| `POST` | `/me/courses/:courseId/lessons/:lessonId/complete` | Com token | Conclui a lição e devolve `xpEarned`, `alreadyDone` e `lessonsDone`. `404` se a lição não existe (ou o seed não foi rodado), `403` se o curso é do Pro, se o curso não está ativo ou se o aluno pulou uma lição. Lição já concluída devolve `alreadyDone: true` com `xpEarned: 0`. |
 
-A rota de excluir a conta (`DELETE /me`) ainda **não existe**. As flags de privacidade ficam gravadas, mas nenhuma rota as aplica ainda (esconder online, curso atual e sequência de quem desligou). O XP do dia (`dailyXp` e `dailyXpDate` na coleção `stats`) ainda não é gravado por nenhuma rota, e só passa a valer com a conclusão de lições. As demais (lições, progresso, XP e amigos) serão adicionadas conforme o desenvolvimento.
+Ainda **não existem**: o pagamento do plano Pro (assinatura e liberação do Pro depois de pagar), o conteúdo das lições dos cursos Pro na API (hoje o conteúdo fica no app) e as notificações push (conquistas e atividade dos amigos). As flags de privacidade são aplicadas em amigos, ranking e busca. O "online" depende de o aluno abrir a tela inicial (que registra a atividade). O XP, a sequência, o XP do dia e as conquistas são gravados ao concluir uma lição.
 
 ## Convenções
 
@@ -223,17 +254,17 @@ Dados de estudo (XP, sequência, plano, progresso) ficam só no Firestore, nunca
 
 | Coleção | Campos principais |
 | --- | --- |
-| `users` | userId, supabaseUserId, nome, name (cópia do nome, gravada ao editar), email, avatar, tema, metaDiaria (antigo, não é mais lido), settings (privacy, preferences, notifications), createdAt, lastSyncAt |
+| `users` | userId, supabaseUserId, nome, name (cópia do nome, gravada ao editar), email, avatar, tema, metaDiaria (antigo, não é mais lido), settings (privacy, preferences, onboarding, notifications), lastActiveAt (última atividade, para o online), createdAt, lastSyncAt |
 | `courses` | id (ex.: `sql-basico`), title, description, iconKey, lessonsTotal, requiredPlan (`free` ou `pro`), order, published |
 | `modules` | courseId, titulo, ordem, nivel |
-| `lessons` | moduleId, titulo, tipo, conteudo, xp, accessLevel |
+| `lessons` | Hoje por lição de curso: courseId, lessonId, order (posição no curso, começando em 1), kind (`lesson` ou `challenge`), xp, published. O ID do documento é `{courseId}_{lessonId}`. O conteúdo dos exercícios fica no app. |
 | `exercises` | lessonId, tipo, enunciado, opções, resposta/validador |
 | `progress` | Hoje por curso: userId, courseId, enrolled, lessonsDone, enrolledAt, updatedAt. O progresso por lição (lessonId, status, score, attempts, completedAt) será acrescentado com as lições. |
-| `stats` | userId, xp, streak, lastStudyDate (`aaaa-mm-dd` ou data do Firestore), totalLessons, dailyXp e dailyXpDate (XP do dia e o dia a que ele se refere, em `aaaa-mm-dd`; ainda não são gravados por nenhuma rota) |
+| `stats` | userId, xp, streak, lastStudyDate (`aaaa-mm-dd` ou data do Firestore), totalLessons, dailyXp e dailyXpDate (XP do dia e o dia a que ele se refere, em `aaaa-mm-dd`; gravados ao concluir uma lição), achievements (ids das conquistas ganhas) |
 | `subscriptions` | userId, plan, status, trialEndsAt, updatedAt |
-| `friendships` | userId, friendId, status, createdAt |
+| `friendships` | userId (quem enviou o pedido), friendId (quem recebeu), status (`pending` ou `accepted`), createdAt e acceptedAt. O ID do documento é `{userId}_{friendId}`. |
 
-Os documentos de `users`, `stats` e `subscriptions` usam o `uid` do Firebase como ID. O de `progress` usa `{uid}_{courseId}`, e o de `courses` usa o id do curso.
+Os documentos de `users`, `stats` e `subscriptions` usam o `uid` do Firebase como ID. O de `progress` usa `{uid}_{courseId}`, o de `lessons` usa `{courseId}_{lessonId}` e o de `courses` usa o id do curso.
 
 ## Regras de acesso por plano
 
@@ -272,6 +303,7 @@ Antes da primeira execução, crie a tabela `users` no Supabase (SQL Editor) com
 | `npm run dev` | Inicia em modo de desenvolvimento, reiniciando a cada alteração. |
 | `npm run build` | Compila o TypeScript para a pasta `dist/`. |
 | `npm start` | Executa a versão compilada (produção). |
+| `npx tsx scripts/seed-lessons.ts` | Grava as lições do curso de SQL no Firestore (rode uma vez, e de novo quando acrescentar lições). Grava no projeto do `.env`. |
 | `npx tsx scripts/seed-courses.ts` | Grava o catálogo de cursos no Firestore (rode uma vez, e de novo quando mudar o catálogo). Grava no projeto do `.env`. |
 
 ## Publicação (Vercel)

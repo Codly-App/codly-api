@@ -1,24 +1,27 @@
 import { collections } from "../src/config/collections";
 import { db } from "../src/config/firebase";
 
-const COURSE_ID = "sql-basico";
 const LESSON_XP = 10;
 const CHALLENGE_XP = 25;
-// Mesmos ids da trilha do app (data/sql-trail.ts)
-const UNITS = ["banco", "select", "where", "ordem", "agregacao", "join"];
 
-const lessons = UNITS.flatMap((unit) => [
-    ...[1, 2, 3].map((number) => ({
-        lessonId: `${unit}-${number}`,
-        kind: "lesson",
-        xp: LESSON_XP,
-    })),
-    { lessonId: `${unit}-desafio`, kind: "challenge", xp: CHALLENGE_XP },
-]).map((item, index) => ({
-    ...item,
-    courseId: COURSE_ID,
-    order: index + 1,
-}));
+// Mesmos ids e mesma ordem das trilhas do app (data/sql-trail.ts e data/js-trail.ts)
+const COURSES: Record<string, string[]> = {
+    "sql-basico": ["banco", "select", "where", "ordem", "agregacao", "join"],
+    "js-basico": ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],
+};
+
+const lessons = Object.entries(COURSES).flatMap(([courseId, units]) =>
+    units
+        .flatMap((unit) => [
+            ...[1, 2, 3].map((number) => ({
+                lessonId: `${unit}-${number}`,
+                kind: "lesson",
+                xp: LESSON_XP,
+            })),
+            { lessonId: `${unit}-desafio`, kind: "challenge", xp: CHALLENGE_XP },
+        ])
+        .map((item, index) => ({ ...item, courseId, order: index + 1 })),
+);
 
 async function main() {
     const batch = db.batch();
@@ -27,7 +30,7 @@ async function main() {
         batch.set(
             db
                 .collection(collections.lessons)
-                .doc(`${COURSE_ID}_${lesson.lessonId}`),
+                .doc(`${lesson.courseId}_${lesson.lessonId}`),
             { ...lesson, published: true },
             { merge: true },
         );
