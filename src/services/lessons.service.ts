@@ -57,6 +57,9 @@ export async function completeLesson(
         .collection(collections.progress)
         .doc(`${userId}_${courseId}`);
     const statsRef = db.collection(collections.stats).doc(userId);
+    const historyRef = db
+        .collection(collections.history)
+        .doc(`${userId}_${courseId}_${lessonId}`);
 
     return db.runTransaction(async (tx) => {
         const [progressSnap, statsSnap] = await Promise.all([
@@ -129,6 +132,15 @@ export async function completeLesson(
             { lessonsDone: order, updatedAt: FieldValue.serverTimestamp() },
             { merge: true },
         );
+        tx.set(historyRef, {
+            userId,
+            courseId,
+            lessonId,
+            xp: xp.total,
+            hits: result?.hits ?? null,
+            total: result?.total ?? null,
+            completedAt: FieldValue.serverTimestamp(),
+        });
         tx.set(
             statsRef,
             {

@@ -8,4 +8,6 @@ export const collections = {
     stats: "stats",
     subscriptions: "subscriptions",
     friendships: "friendships",
+    history: "history",
+    lessonContents: "lessonContents",
 } as const;

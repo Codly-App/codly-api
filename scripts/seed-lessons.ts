@@ -1,13 +1,24 @@
+// Grava no Firestore a lista de lições de cada curso (ordem, tipo e XP).
+// Os ids e a ordem são os mesmos das trilhas do app. Rode de novo sempre que uma lição nova for criada.
 import { collections } from "../src/config/collections";
 import { db } from "../src/config/firebase";
 
 const LESSON_XP = 10;
 const CHALLENGE_XP = 25;
 
-// Mesmos ids e mesma ordem das trilhas do app (data/sql-trail.ts e data/js-trail.ts)
 const COURSES: Record<string, string[]> = {
     "sql-basico": ["banco", "select", "where", "ordem", "agregacao", "join"],
     "js-basico": ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],
+    "sql-avancado": ["subconsultas", "joinsavancado", "casewhen", "janelas", "indices"],
+    "js-avancado": [
+        "arraysavancado",
+        "objetos",
+        "closures",
+        "promises",
+        "asyncawait",
+        "classes",
+        "erros",
+    ],
 };
 
 const lessons = Object.entries(COURSES).flatMap(([courseId, units]) =>

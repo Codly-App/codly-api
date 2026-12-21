@@ -7,10 +7,26 @@ import {
     completeLessonBodySchema,
     lessonParamSchema,
 } from "../schemas/lessons.schema";
+import { getLessonContent } from "../services/lessonContent.service";
 import { completeLesson } from "../services/lessons.service";
 import { ensureUser } from "../services/users.service";
 
 export const lessonsRouter = Router();
+
+lessonsRouter.get(
+    "/me/courses/:courseId/lessons/:lessonId",
+    async (req, res) => {
+        const user = req.user;
+
+        if (!user) {
+            throw new HttpError(401, "Token não informado.");
+        }
+
+        const { courseId, lessonId } = lessonParamSchema.parse(req.params);
+
+        res.json(await getLessonContent(user.id, courseId, lessonId));
+    },
+);
 
 lessonsRouter.post(
     "/me/courses/:courseId/lessons/:lessonId/complete",

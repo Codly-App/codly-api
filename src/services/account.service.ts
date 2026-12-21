@@ -1,6 +1,7 @@
 import { collections } from "../config/collections";
 import { db, firebaseAuth } from "../config/firebase";
 import { supabase } from "../config/supabase";
+import { deleteAvatars } from "./avatar.service";
 
 async function deleteWhere(collection: string, field: string, value: string) {
     const snapshot = await db
@@ -21,8 +22,10 @@ async function deleteWhere(collection: string, field: string, value: string) {
 export async function deleteAccount(userId: string) {
     await Promise.all([
         deleteWhere(collections.progress, "userId", userId),
+        deleteWhere(collections.history, "userId", userId),
         deleteWhere(collections.friendships, "userId", userId),
         deleteWhere(collections.friendships, "friendId", userId),
+        deleteAvatars(userId),
         db.collection(collections.users).doc(userId).delete(),
         db.collection(collections.stats).doc(userId).delete(),
         db.collection(collections.subscriptions).doc(userId).delete(),
