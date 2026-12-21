@@ -1,3 +1,5 @@
+// Lista de todas as conquistas do app, com título e descrição.
+// A regra de quando cada uma é ganha fica em achievements.service.ts.
 export const achievements = [
     {
         id: "first-lesson",
@@ -18,6 +20,26 @@ export const achievements = [
         id: "course-complete",
         title: "Curso concluído",
         description: "Conclua todas as lições de um curso.",
+    },
+    {
+        id: "perfect-lesson",
+        title: "Lição perfeita",
+        description: "Acerte todos os exercícios de uma lição.",
+    },
+    {
+        id: "streak-30",
+        title: "Um mês seguido",
+        description: "Estude 30 dias seguidos.",
+    },
+    {
+        id: "level-5",
+        title: "Nível 5",
+        description: "Chegue ao nível 5.",
+    },
+    {
+        id: "first-friend",
+        title: "Primeiro amigo",
+        description: "Faça sua primeira amizade.",
     },
 ] as const;
 

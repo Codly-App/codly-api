@@ -1,10 +1,13 @@
+// Monta o resumo do aluno: XP, nível, XP da semana, sequência, meta do dia,
+// conquistas e cursos ativos.
 import { FieldValue, type Timestamp } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
-import { levels } from "../config/levels";
+import { levelOf, levels } from "../config/levels";
 import { listAchievements } from "./achievements.service";
-import { todayKey, toDayKey, yesterdayKey } from "./day.service";
+import { currentWeeklyXp, todayKey, toDayKey, yesterdayKey } from "./day.service";
 import { getUserPlan } from "./subscriptions.service";
+import { dailyGoalOf } from "./xp.service";
 
 function millisOf(value: unknown): number {
     return value && typeof (value as Timestamp).toMillis === "function"
@@ -27,7 +30,6 @@ export async function getSummary(userId: string) {
     const stats = statsSnap.data();
     const user = userSnap.data();
 
-    // Marca o aluno como ativo (é o que mostra "online" para os amigos)
     if (Date.now() - millisOf(user?.lastActiveAt) > levels.activityWriteMs) {
         await userSnap.ref.set(
             { lastActiveAt: FieldValue.serverTimestamp() },
@@ -39,18 +41,13 @@ export async function getSummary(userId: string) {
     const yesterday = yesterdayKey();
     const lastStudy = toDayKey(stats?.lastStudyDate);
 
-    // Quem não estudou ontem nem hoje perdeu a sequência
     const streakAlive = lastStudy === today || lastStudy === yesterday;
     const xp = Number(stats?.xp ?? 0);
 
-    const goal = Number(user?.settings?.preferences?.dailyGoalXp);
-    const targetXp = (levels.allowedDailyGoals as readonly number[]).includes(goal)
-        ? goal
-        : levels.defaultDailyGoalXp;
+    const targetXp = dailyGoalOf(user);
     const earnedXp =
         toDayKey(stats?.dailyXpDate) === today ? Number(stats?.dailyXp ?? 0) : 0;
 
-    // Curso mexido por último vem primeiro (o app usa o primeiro em "Continuar")
     const progressDocs = [...progressSnap.docs].sort(
         (a, b) => millisOf(b.data().updatedAt) - millisOf(a.data().updatedAt),
     );
@@ -87,7 +84,8 @@ export async function getSummary(userId: string) {
         stats: {
             xp,
             streak: streakAlive ? Number(stats?.streak ?? 0) : 0,
-            level: Math.floor(xp / levels.xpPerLevel) + 1,
+            level: levelOf(xp),
+            weeklyXp: currentWeeklyXp(stats),
             levelXp: xp % levels.xpPerLevel,
             nextLevelXp: levels.xpPerLevel,
         },

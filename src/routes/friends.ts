@@ -1,3 +1,5 @@
+// Rotas de amigos e ranking: ver amigos, enviar, aceitar, recusar e desfazer pedidos.
+// Também a rota que devolve o ranking por XP.
 import { Router } from "express";
 import { HttpError } from "../errors/HttpError";
 import { writeLimiter } from "../middlewares/rateLimit";
@@ -74,7 +76,7 @@ friendsRouter.delete("/friends/:uid", writeLimiter, async (req, res) => {
 
 friendsRouter.get("/ranking", async (req, res) => {
     const user = requireUser(req.user);
-    const { scope } = rankingQuerySchema.parse(req.query);
+    const { scope, period } = rankingQuerySchema.parse(req.query);
 
-    res.json(await getRanking(user.id, scope));
+    res.json(await getRanking(user.id, scope, period));
 });

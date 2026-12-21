@@ -1,8 +1,10 @@
+// Monta a lista de amigos com XP, nível, XP da semana e sequência.
+// Respeita o que cada pessoa escondeu na privacidade.
 import type { DocumentData, Timestamp } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
-import { levels } from "../config/levels";
-import { currentStreak } from "./day.service";
+import { levelOf, levels } from "../config/levels";
+import { currentStreak, currentWeeklyXp } from "./day.service";
 import { getLinks } from "./friendships.service";
 import { toPublicUser } from "./publicUser.service";
 import { privacyOf } from "./settings.service";
@@ -13,7 +15,6 @@ function millisOf(value: unknown): number {
         : 0;
 }
 
-/** Título do curso que a pessoa mexeu por último, ou null se não tem curso ativo. */
 async function currentCourseOf(uid: string): Promise<string | null> {
     const progress = await db
         .collection(collections.progress)
@@ -35,7 +36,6 @@ async function currentCourseOf(uid: string): Promise<string | null> {
     return course.data()?.title ?? null;
 }
 
-/** Um amigo, mostrando só o que ele deixou ver (online, curso atual e sequência). */
 async function buildFriend(uid: string, user: DocumentData | undefined) {
     const privacy = privacyOf(user);
     const [stats, currentCourse] = await Promise.all([
@@ -48,6 +48,8 @@ async function buildFriend(uid: string, user: DocumentData | undefined) {
     return {
         ...toPublicUser(uid, user),
         xp: Number(stats.data()?.xp ?? 0),
+        level: levelOf(Number(stats.data()?.xp ?? 0)),
+        weeklyXp: currentWeeklyXp(stats.data()),
         online: privacy.showOnlineStatus ? online : null,
         currentCourse,
         streak: privacy.showStreak ? currentStreak(stats.data()) : null,

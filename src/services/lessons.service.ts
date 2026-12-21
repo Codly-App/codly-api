@@ -1,24 +1,37 @@
+// Conclui uma lição: confere as regras, calcula o XP e grava progresso, XP,
+// sequência, meta do dia, XP da semana e conquistas de uma vez.
 import { FieldValue } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
 import { HttpError } from "../errors/HttpError";
+import { levelOf } from "../config/levels";
+import type { CompleteLessonBody } from "../schemas/lessons.schema";
 import { newAchievements } from "./achievements.service";
 import { isLocked, requiredPlanOf } from "./courses.service";
-import { toDayKey, todayKey, yesterdayKey } from "./day.service";
+import {
+    currentWeeklyXp,
+    toDayKey,
+    todayKey,
+    weekKey,
+    yesterdayKey,
+} from "./day.service";
 import { getUserPlan } from "./subscriptions.service";
+import { calculateXp, dailyGoalOf } from "./xp.service";
 
 export async function completeLesson(
     userId: string,
     courseId: string,
     lessonId: string,
+    result?: CompleteLessonBody,
 ) {
-    const [lessonSnap, courseSnap, userPlan] = await Promise.all([
+    const [lessonSnap, courseSnap, userPlan, userSnap] = await Promise.all([
         db
             .collection(collections.lessons)
             .doc(`${courseId}_${lessonId}`)
             .get(),
         db.collection(collections.courses).doc(courseId).get(),
         getUserPlan(userId),
+        db.collection(collections.users).doc(userId).get(),
     ]);
 
     const lesson = lessonSnap.data();
@@ -38,7 +51,8 @@ export async function completeLesson(
     }
 
     const order = Number(lesson.order);
-    const xp = Number(lesson.xp ?? 0);
+    const baseXp = Number(lesson.xp ?? 0);
+    const dailyGoal = dailyGoalOf(userSnap.data());
     const progressRef = db
         .collection(collections.progress)
         .doc(`${userId}_${courseId}`);
@@ -60,13 +74,16 @@ export async function completeLesson(
 
         const done = Number(progress.lessonsDone ?? 0);
 
-        // Lição que o aluno já fez: não paga XP de novo
         if (order <= done) {
             return {
                 xpEarned: 0,
                 alreadyDone: true,
                 lessonsDone: done,
                 newAchievements: [],
+                breakdown: { base: 0, accuracy: 0, dailyGoal: 0 },
+                level: levelOf(Number(statsSnap.data()?.xp ?? 0)),
+                leveledUp: false,
+                dailyGoalReached: false,
             };
         }
 
@@ -89,15 +106,28 @@ export async function completeLesson(
                 ? Number(stats.dailyXp ?? 0)
                 : 0;
 
+        const xp = calculateXp({
+            baseXp,
+            hits: result?.hits,
+            total: result?.total,
+            dailyXpBefore: dailyXp,
+            dailyGoal,
+        });
+        const xpBefore = Number(stats.xp ?? 0);
+        const xpAfter = xpBefore + xp.total;
+        const weeklyXp = currentWeeklyXp(stats) + xp.total;
+
         const unlocked: string[] = Array.isArray(stats.achievements)
             ? stats.achievements
             : [];
         const earned = newAchievements({
             unlocked,
-            xp: Number(stats.xp ?? 0) + xp,
+            xp: xpAfter,
             totalLessons: Number(stats.totalLessons ?? 0) + 1,
             streak: Math.max(streak, 1),
             courseFinished: order >= Number(course.lessonsTotal ?? 0),
+            perfect: xp.perfect,
+            level: levelOf(xpAfter),
         });
 
         tx.set(
@@ -108,11 +138,13 @@ export async function completeLesson(
         tx.set(
             statsRef,
             {
-                xp: FieldValue.increment(xp),
+                xp: FieldValue.increment(xp.total),
+                weeklyXp,
+                weeklyXpWeek: weekKey(),
                 totalLessons: FieldValue.increment(1),
                 streak: Math.max(streak, 1),
                 lastStudyDate: today,
-                dailyXp: dailyXp + xp,
+                dailyXp: dailyXp + xp.total,
                 dailyXpDate: today,
                 ...(earned.length > 0
                     ? {
@@ -126,10 +158,18 @@ export async function completeLesson(
         );
 
         return {
-            xpEarned: xp,
+            xpEarned: xp.total,
             alreadyDone: false,
             lessonsDone: order,
             newAchievements: earned,
+            breakdown: {
+                base: xp.baseXp,
+                accuracy: xp.accuracyXp,
+                dailyGoal: xp.dailyGoalBonus,
+            },
+            level: levelOf(xpAfter),
+            leveledUp: levelOf(xpAfter) > levelOf(xpBefore),
+            dailyGoalReached: xp.dailyGoalReached,
         };
     });
 }

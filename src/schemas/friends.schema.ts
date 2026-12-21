@@ -1,3 +1,5 @@
+// Regras de validação do que chega nas rotas de amigos e ranking.
+// Garante que ids e filtros (tipo e período) sejam válidos.
 import { z } from "zod";
 
 const uid = z
@@ -12,4 +14,5 @@ export const friendParamSchema = z.object({ uid });
 
 export const rankingQuerySchema = z.object({
     scope: z.enum(["friends", "all"]).default("friends"),
+    period: z.enum(["week", "total"]).default("total"),
 });

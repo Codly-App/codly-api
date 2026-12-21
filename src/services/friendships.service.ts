@@ -1,7 +1,10 @@
+// Guarda e muda as amizades: pedidos, aceitar, recusar e desfazer.
+// Ao aceitar, os dois ganham a conquista de primeiro amigo.
 import { FieldValue } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
 import { HttpError } from "../errors/HttpError";
+import { grantAchievement } from "./achievements.service";
 import { privacyOf } from "./settings.service";
 
 export type Relation = "none" | "friend" | "sent" | "received";
@@ -14,10 +17,8 @@ export interface FriendLinks {
 
 const friendships = () => db.collection(collections.friendships);
 
-// O pedido guarda quem enviou (userId) e quem recebeu (friendId)
 const idOf = (from: string, to: string) => `${from}_${to}`;
 
-/** Todos os vínculos do usuário: amigos, pedidos enviados e pedidos recebidos. */
 export async function getLinks(userId: string): Promise<FriendLinks> {
     const [made, got] = await Promise.all([
         friendships().where("userId", "==", userId).get(),
@@ -69,6 +70,11 @@ export async function respondToRequest(
             status: "accepted",
             acceptedAt: FieldValue.serverTimestamp(),
         });
+
+        await Promise.all([
+            grantAchievement(userId, "first-friend"),
+            grantAchievement(fromId, "first-friend"),
+        ]);
     } else {
         await ref.delete();
     }
@@ -96,7 +102,6 @@ export async function sendRequest(userId: string, targetId: string) {
         );
     }
 
-    // A outra pessoa já tinha pedido: aceitar o pedido dela
     if (relation === "received") {
         await respondToRequest(userId, targetId, true);
         return;
@@ -110,7 +115,6 @@ export async function sendRequest(userId: string, targetId: string) {
     });
 }
 
-/** Desfaz a amizade, cancela um pedido enviado ou recusa um recebido. */
 export async function removeLink(userId: string, otherId: string) {
     await Promise.all([
         friendships().doc(idOf(userId, otherId)).delete(),
