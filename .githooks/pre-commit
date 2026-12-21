@@ -1,0 +1,10 @@
+#!/bin/sh
+# Antes de cada commit confere os tipos do TypeScript.
+# Se falhar, o commit é bloqueado em qualquer branch: corrija o erro e tente de novo.
+
+echo "Conferindo os tipos..."
+node node_modules/typescript/bin/tsc --noEmit || {
+    echo ""
+    echo "COMMIT BLOQUEADO: corrija os erros de tipo acima."
+    exit 1
+}

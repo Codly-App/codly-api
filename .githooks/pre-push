@@ -1,0 +1,24 @@
+#!/bin/sh
+# Antes de enviar para o GitHub roda o que o deploy roda: tipos, testes e build.
+# Se algo falhar, o envio é bloqueado em qualquer branch: corrija o erro e tente de novo.
+
+echo "Conferindo os tipos..."
+node node_modules/typescript/bin/tsc --noEmit || {
+    echo ""
+    echo "ENVIO BLOQUEADO: corrija os erros de tipo acima."
+    exit 1
+}
+
+echo "Rodando os testes..."
+node --import tsx --experimental-test-module-mocks --test "tests/**/*.test.ts" || {
+    echo ""
+    echo "ENVIO BLOQUEADO: há testes falhando."
+    exit 1
+}
+
+echo "Gerando o build..."
+node node_modules/typescript/bin/tsc || {
+    echo ""
+    echo "ENVIO BLOQUEADO: o build falhou, e o deploy falharia igual."
+    exit 1
+}

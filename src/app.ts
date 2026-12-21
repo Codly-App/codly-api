@@ -1,3 +1,5 @@
+// Monta o servidor Express: segurança, CORS, limite de requisições, leitura de JSON,
+// rotas e tratamento de erro. As respostas nunca ficam guardadas em cache.
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -19,7 +21,6 @@ app.use(helmet());
 app.use(
     cors({
         origin: (origin, callback) => {
-            // Sem origin: chamadas que não vêm de navegador (testes, servidor)
             if (!origin || env.CORS_ORIGINS.includes(origin)) {
                 return callback(null, true);
             }
@@ -32,9 +33,8 @@ app.use(
 );
 app.use(globalLimiter);
 
-// Respostas da API nunca ficam em cache
 app.use((_req, res, next) => {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "private, no-store");
     next();
 });
 
