@@ -34,11 +34,18 @@ function resolveValue(current: unknown, value: unknown) {
     return value;
 }
 
-function merge(base: Data, patch: Data): Data {
+function isPlainMap(value: unknown): value is Data {
+    return nameOf(value) === "Object";
+}
+
+function merge(base: Data, patch: Data, deep = false): Data {
     const result: Data = { ...base };
 
     for (const [key, value] of Object.entries(patch)) {
-        result[key] = resolveValue(base[key], value);
+        result[key] =
+            deep && isPlainMap(value) && isPlainMap(base[key])
+                ? merge(base[key], value, true)
+                : resolveValue(base[key], value);
     }
 
     return result;
@@ -73,7 +80,7 @@ class Ref {
     async set(data: Data, options?: { merge?: boolean }) {
         const base = options?.merge ? (this.store.get(this.key) ?? {}) : {};
 
-        this.store.set(this.key, merge(base, data));
+        this.store.set(this.key, merge(base, data, Boolean(options?.merge)));
     }
     async update(data: Data) {
         const base = this.store.get(this.key);
