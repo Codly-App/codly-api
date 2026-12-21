@@ -1,3 +1,5 @@
+// Busca pessoas pelo nome e mostra o vínculo de amizade com quem buscou.
+
 import type { DocumentData } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
@@ -6,7 +8,6 @@ import { type PublicUser, toPublicUser } from "./publicUser.service";
 import { privacyOf } from "./settings.service";
 
 export interface SearchResult extends PublicUser {
-    /** Vínculo com quem fez a busca: para o app mostrar o botão certo. */
     relation: Relation;
 }
 
@@ -35,7 +36,6 @@ export async function searchUsers(
 
         const relation = relationOf(links, uid);
 
-        // Quem não aceita pedidos só aparece para quem já tem vínculo com ele
         if (relation === "none" && !privacyOf(data).allowFriendRequests) return;
 
         results.set(uid, { ...toPublicUser(uid, data), relation });

@@ -1,3 +1,5 @@
+// Regras dos planos: gratuito e Pro, dias de teste e limite de cursos.
+
 export const plans = {
     trialDays: 7,
     defaultPlan: "free",

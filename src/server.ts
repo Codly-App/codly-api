@@ -1,3 +1,5 @@
+// Inicia a API na porta configurada e encerra com cuidado quando o servidor para.
+
 import { app } from "./app";
 import { env } from "./config/env";
 import { security } from "./config/security";

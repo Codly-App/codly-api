@@ -1,3 +1,5 @@
+// Regra de validação para trocar o nome do aluno.
+
 import { z } from "zod";
 
 export const updateNameSchema = z

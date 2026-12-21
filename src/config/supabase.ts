@@ -1,3 +1,5 @@
+// Cria a conexão com o Supabase usada pela API.
+
 import { createClient } from "@supabase/supabase-js";
 import { env } from "./env";
 

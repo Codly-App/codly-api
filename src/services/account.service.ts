@@ -1,7 +1,10 @@
+// Apaga a conta do aluno e todos os dados dele: banco, fotos e login.
+
 import { collections } from "../config/collections";
 import { db, firebaseAuth } from "../config/firebase";
 import { supabase } from "../config/supabase";
 import { deleteAvatars } from "./avatar.service";
+import { deletePushTokens } from "./pushTokens.service";
 
 async function deleteWhere(collection: string, field: string, value: string) {
     const snapshot = await db
@@ -15,10 +18,6 @@ async function deleteWhere(collection: string, field: string, value: string) {
     await batch.commit();
 }
 
-/**
- * Apaga a conta e todos os dados do usuário: Firestore, Supabase e login.
- * O login (Firebase Auth) é o último passo, para dar para tentar de novo se algo falhar.
- */
 export async function deleteAccount(userId: string) {
     await Promise.all([
         deleteWhere(collections.progress, "userId", userId),
@@ -26,6 +25,7 @@ export async function deleteAccount(userId: string) {
         deleteWhere(collections.friendships, "userId", userId),
         deleteWhere(collections.friendships, "friendId", userId),
         deleteAvatars(userId),
+        deletePushTokens(userId),
         db.collection(collections.users).doc(userId).delete(),
         db.collection(collections.stats).doc(userId).delete(),
         db.collection(collections.subscriptions).doc(userId).delete(),
@@ -41,7 +41,6 @@ export async function deleteAccount(userId: string) {
     try {
         await firebaseAuth.deleteUser(userId);
     } catch (error) {
-        // Se o login já foi apagado numa tentativa anterior, está tudo certo
         if ((error as { code?: string }).code !== "auth/user-not-found") {
             throw error;
         }

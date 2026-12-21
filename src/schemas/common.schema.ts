@@ -1,6 +1,7 @@
+// Regra de validação para ids recebidos na URL.
+
 import { z } from "zod";
 
-/** ID de documento do Firestore vindo da URL. Bloqueia "/" e caracteres estranhos. */
 export const idParamSchema = z.object({
     id: z
         .string()

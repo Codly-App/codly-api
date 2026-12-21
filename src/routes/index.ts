@@ -1,7 +1,10 @@
+// Junta todas as rotas da API, separando as públicas das que exigem login.
+
 import { Router } from "express";
 import { requireAuth } from "../middlewares/auth";
 import { authFailLimiter, userLimiter } from "../middlewares/rateLimit";
 import { avatarRouter } from "./avatar";
+import { pushRouter } from "./push";
 import { coursesRouter } from "./courses";
 import { friendsRouter } from "./friends";
 import { healthRouter } from "./health";
@@ -12,14 +15,13 @@ import { lessonsRouter } from "./lessons";
 
 export const routes = Router();
 
-// Rotas públicas
 routes.use(healthRouter);
 
-// Rotas protegidas pelo Firebase Authentication
 routes.use(authFailLimiter, requireAuth, userLimiter);
 
 routes.use(meRouter);
 routes.use(avatarRouter);
+routes.use(pushRouter);
 routes.use(lessonsRouter);
 routes.use(coursesRouter);
 routes.use(friendsRouter);

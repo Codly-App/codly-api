@@ -1,3 +1,5 @@
+// Acrescenta o aluno logado (user) ao tipo do pedido do Express.
+
 declare global {
     namespace Express {
         interface Request {

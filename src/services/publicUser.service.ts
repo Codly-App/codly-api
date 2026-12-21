@@ -1,3 +1,5 @@
+// Transforma o usuário em dados públicos, sem e-mail nem campos internos.
+
 import type { DocumentData } from "firebase-admin/firestore";
 
 export interface PublicUser {
@@ -6,7 +8,6 @@ export interface PublicUser {
     avatarUrl: string | null;
 }
 
-/** Só dados públicos: nunca e-mail nem campos internos. */
 export function toPublicUser(
     uid: string,
     data: DocumentData | undefined,

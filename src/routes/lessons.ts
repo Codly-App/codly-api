@@ -8,6 +8,7 @@ import {
     lessonParamSchema,
 } from "../schemas/lessons.schema";
 import { getLessonContent } from "../services/lessonContent.service";
+import { notifyUser } from "../services/push.service";
 import { completeLesson } from "../services/lessons.service";
 import { ensureUser } from "../services/users.service";
 
@@ -48,6 +49,15 @@ lessonsRouter.post(
 
         await ensureUser(user);
 
-        res.json(await completeLesson(user.id, courseId, lessonId, result));
+        const done = await completeLesson(user.id, courseId, lessonId, result);
+
+        if (done.newAchievements.length > 0) {
+            await notifyUser(user.id, "achievements", {
+                title: "Nova conquista",
+                body: "Você desbloqueou uma conquista no Codly.",
+            });
+        }
+
+        res.json(done);
     },
 );

@@ -1,3 +1,5 @@
+// Confere o token de login (Firebase) de cada pedido e identifica o aluno.
+
 import type { NextFunction, Request, Response } from "express";
 import { firebaseAuth } from "../config/firebase";
 import { security } from "../config/security";

@@ -1,3 +1,5 @@
+// Regras de validação das opções do aluno enviadas pelo app.
+
 import { z } from "zod";
 import { levels } from "../config/levels";
 

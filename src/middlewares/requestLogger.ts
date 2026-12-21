@@ -1,3 +1,5 @@
+// Registra no log cada pedido recebido, com o tempo que levou.
+
 import type { NextFunction, Request, Response } from "express";
 
 export function requestLogger(req: Request, res: Response, next: NextFunction) {

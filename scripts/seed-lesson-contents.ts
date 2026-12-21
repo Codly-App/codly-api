@@ -19,6 +19,18 @@ const COURSES: Record<string, { folder: string; units: string[] }> = {
         folder: "js",
         units: ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],
     },
+    "python-basico": {
+        folder: "python",
+        units: ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],
+    },
+    "html-css": {
+        folder: "html-css",
+        units: ["estrutura", "semantica", "seletores", "caixa", "flexbox", "responsivo"],
+    },
+    "java-basico": {
+        folder: "java",
+        units: ["inicio", "variaveis", "decisoes", "lacos", "metodos", "classes"],
+    },
     "sql-avancado": {
         folder: "sql-avancado",
         units: ["subconsultas", "joinsavancado", "casewhen", "janelas", "indices"],

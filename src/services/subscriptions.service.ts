@@ -1,3 +1,5 @@
+// Descobre o plano que vale agora para o aluno: gratuito ou Pro.
+
 import type { Timestamp } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
@@ -9,7 +11,6 @@ export function toPlanId(value: unknown): PlanId | null {
     return Object.hasOwn(plans.levels, value) ? (value as PlanId) : null;
 }
 
-/** Plano que vale agora. Teste vencido ou assinatura inativa volta para o padrão. */
 export async function getUserPlan(userId: string): Promise<PlanId> {
     const snapshot = await db
         .collection(collections.subscriptions)

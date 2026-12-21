@@ -1,3 +1,5 @@
+// Rotas do próprio aluno: perfil, resumo, opções, mudar nome e apagar a conta.
+
 import { Router } from "express";
 import { HttpError } from "../errors/HttpError";
 import { writeLimiter } from "../middlewares/rateLimit";
@@ -29,7 +31,6 @@ meRouter.get("/me/summary", async (req, res) => {
         throw new HttpError(401, "Token não informado.");
     }
 
-    // Garante que o usuário (e o documento de stats) já existem no primeiro acesso
     await ensureUser(user);
 
     res.json(await getSummary(user.id));

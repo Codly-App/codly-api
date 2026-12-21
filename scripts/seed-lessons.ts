@@ -9,6 +9,9 @@ const CHALLENGE_XP = 25;
 const COURSES: Record<string, string[]> = {
     "sql-basico": ["banco", "select", "where", "ordem", "agregacao", "join"],
     "js-basico": ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],
+    "python-basico": ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],
+    "html-css": ["estrutura", "semantica", "seletores", "caixa", "flexbox", "responsivo"],
+    "java-basico": ["inicio", "variaveis", "decisoes", "lacos", "metodos", "classes"],
     "sql-avancado": ["subconsultas", "joinsavancado", "casewhen", "janelas", "indices"],
     "js-avancado": [
         "arraysavancado",

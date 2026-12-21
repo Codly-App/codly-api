@@ -1,3 +1,5 @@
+// Lê e confere as variáveis de ambiente (.env). Se faltar alguma, o servidor não inicia.
+
 import "dotenv/config";
 import { z } from "zod";
 

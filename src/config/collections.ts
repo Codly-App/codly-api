@@ -1,3 +1,5 @@
+// Nomes das coleções do Firestore, num só lugar.
+
 export const collections = {
     users: "users",
     courses: "courses",
@@ -10,4 +12,5 @@ export const collections = {
     friendships: "friendships",
     history: "history",
     lessonContents: "lessonContents",
+    pushTokens: "pushTokens",
 } as const;

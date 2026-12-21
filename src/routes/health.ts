@@ -1,3 +1,5 @@
+// Rota que mostra se a API está no ar.
+
 import { Router } from "express";
 
 export const healthRouter = Router();

@@ -1,3 +1,6 @@
+// Cria o aluno no primeiro acesso, guarda o último login e troca o nome.
+// Se um passo falhar, desfaz os anteriores para os bancos não divergirem.
+
 import {
     type DocumentData,
     FieldValue,
@@ -15,7 +18,6 @@ import { syncSupabaseUser } from "./supabaseUsers.service";
 type AuthUser = NonNullable<Express.Request["user"]>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-// Atualiza o último login no Supabase no máximo uma vez por hora
 const SYNC_INTERVAL_MS = 60 * 60 * 1000;
 
 function toProfile(userId: string, data: DocumentData) {
@@ -69,7 +71,6 @@ export async function ensureUser(authUser: AuthUser) {
             tx.get(subscriptionRef),
         ]);
 
-        // Campos que só entram na criação (não sobrescrevem o que o usuário mudou)
         const onlyOnCreate = userDoc.exists
             ? {}
             : {
@@ -120,12 +121,10 @@ export async function ensureUser(authUser: AuthUser) {
     return toProfile(authUser.id, saved.data() ?? {});
 }
 export async function updateUserName(authUser: AuthUser, name: string) {
-    // Garante que o usuário já existe nas três bases antes de alterar
     await ensureUser(authUser);
 
     const userRef = db.collection(collections.users).doc(authUser.id);
 
-    // Guarda os valores atuais para poder desfazer se algo falhar
     const [userDoc, supabaseRow] = await Promise.all([
         userRef.get(),
         supabase
@@ -157,7 +156,6 @@ export async function updateUserName(authUser: AuthUser, name: string) {
                 .eq("firebase_uid", authUser.id),
         );
 
-        // "nome" é o campo da API; "name" é o que a Home do app lê hoje
         await userRef.set({ nome: name, name }, { merge: true });
 
         undo.push(() =>
@@ -169,7 +167,6 @@ export async function updateUserName(authUser: AuthUser, name: string) {
 
         await firebaseAuth.updateUser(authUser.id, { displayName: name });
     } catch (error) {
-        // Se qualquer passo falhar, volta os anteriores para os bancos não divergirem
         await Promise.allSettled(undo.map((fn) => fn()));
         throw error;
     }

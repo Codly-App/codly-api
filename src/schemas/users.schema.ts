@@ -1,3 +1,5 @@
+// Regra de validação do texto da busca de pessoas.
+
 import { z } from "zod";
 
 export const searchUsersSchema = z.object({

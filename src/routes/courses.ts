@@ -1,3 +1,5 @@
+// Rotas dos cursos: listar, ativar e remover um curso do aluno.
+
 import { Router } from "express";
 import { HttpError } from "../errors/HttpError";
 import { writeLimiter } from "../middlewares/rateLimit";

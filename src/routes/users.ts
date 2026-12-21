@@ -1,3 +1,4 @@
+// Rota de busca de pessoas pelo nome.
 
 import { Router } from "express";
 import { HttpError } from "../errors/HttpError";

@@ -1,3 +1,5 @@
+// Mantém a tabela de usuários do Supabase em dia com o cadastro do aluno.
+
 import { supabase } from "../config/supabase";
 
 interface SupabaseUserInput {

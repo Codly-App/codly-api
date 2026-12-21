@@ -1,3 +1,5 @@
+// Valores padrão das opções do aluno: privacidade, preferências, onboarding e notificações.
+
 import { levels } from "./levels";
 
 export const defaultSettings = {
@@ -13,7 +15,6 @@ export const defaultSettings = {
         soundEffects: true,
         reduceMotion: false,
     },
-    // Primeiro acesso: objetivo e experiência escolhidos no onboarding
     onboarding: {
         completed: false,
         goal: "career" as string,

@@ -163,6 +163,9 @@ codly-api/
 | `src/middlewares/requestLogger.ts` | Registra método, rota, status e tempo de cada requisição, sem query string nem cabeçalhos. |
 | `src/middlewares/error.ts` | Resposta para rota inexistente (`404`) e tratamento central de erros (`400`, `401`, `403`, `413` e `500`), com log. |
 | `src/routes/` | Só HTTP: lê a requisição, chama um serviço e devolve a resposta. Cada arquivo agrupa as rotas de um assunto, e o `index.ts` junta todas. Sem regra de negócio. |
+| `src/services/push.service.ts` | Envia notificações (`notifyUser`) pelo Firebase Cloud Messaging, só se a opção do aluno estiver ligada (`friendActivity` ou `achievements`). Nunca derruba a ação principal e remove os aparelhos que o Google diz não existirem mais. Disparada em pedido de amizade, pedido aceito e conquista nova. |
+| `src/services/pushTokens.service.ts` | Guarda, lista e remove os aparelhos do aluno. |
+| `src/config/sentry.ts` | Liga o monitoramento de erros se existir `SENTRY_DSN`. Os erros 500 são enviados; sem dados pessoais. |
 | `src/services/lessonContent.service.ts` | Entrega o conteúdo de uma lição (`getLessonContent`) só a quem pode fazê-la: plano do curso, curso ativo do próprio aluno e lição já liberada. |
 | `src/services/history.service.ts` | Lista o histórico de estudo do aluno (`listHistory`). Ordena na memória, para não exigir índice composto no Firestore. |
 | `src/services/avatar.service.ts` | Foto de perfil: gera o envio (`createAvatarUpload`), grava a foto no perfil (`saveAvatar`) e apaga as fotos ao excluir a conta. As contas de caminho ficam em `avatarPath.service.ts`. **Exige o bucket `avatars` no Supabase Storage, público, com limite de 2 MB e só PNG, JPEG e WebP** (o limite e os formatos são do bucket; a API só gera o endereço de envio). |
@@ -209,6 +212,8 @@ codly-api/
 | `DELETE` | `/me/courses/:courseId` | Com token | Remove o curso da lista do usuário e mantém o progresso salvo. Sempre permitido. |
 | `GET` | `/me/courses/:courseId/lessons/:lessonId` | Com token | Conteúdo da lição (`id`, `intro` e `exercises`, no mesmo formato dos JSON do app). Só entrega para o curso ativo do próprio aluno, no plano certo e para lições já liberadas na trilha (`403` nos outros casos, `404` se a lição ou o conteúdo não existem). O conteúdo dos cursos Pro só existe aqui, nunca dentro do app. |
 | `GET` | `/me/history?limit=30` | Com token | Histórico de estudo do próprio aluno, da lição mais recente para a mais antiga: `courseId`, `lessonId`, `xp`, `hits`, `total` e `completedAt`. `limit` vai de 1 a 100. |
+| `POST` | `/me/push-token` | Com token | Corpo `{ token, platform }` (`android` ou `ios`). Cadastra o aparelho para receber notificações. Responde `204`. |
+| `DELETE` | `/me/push-token` | Com token | Corpo `{ token }`. Remove o aparelho (só o dono consegue). Responde `204`. |
 | `POST` | `/me/avatar/upload-url` | Com token | Corpo `{ contentType }` (`image/png`, `image/jpeg` ou `image/webp`). Devolve `{ path, token }` para o app enviar a foto direto ao Supabase Storage (bucket `avatars`, pasta com o id do aluno). |
 | `PUT` | `/me/avatar` | Com token | Corpo `{ path }`. Confere que o caminho é da pasta do próprio aluno e que o arquivo foi enviado, e grava o endereço público como `avatar` no perfil. Devolve `{ photoURL }`. |
 | `POST` | `/me/courses/:courseId/lessons/:lessonId/complete` | Com token | Conclui a lição. Corpo opcional `{ hits, total }` (acertos e exercícios; app antigo pode omitir e recebe o XP base). Devolve `xpEarned`, `breakdown` (`base`, `accuracy`, `dailyGoal`), `alreadyDone`, `lessonsDone`, `level`, `leveledUp`, `dailyGoalReached` e `newAchievements`. `404` se a lição não existe (ou o seed não foi rodado), `403` se o curso é do Pro, se o curso não está ativo ou se o aluno pulou uma lição. Lição já concluída devolve `alreadyDone: true` com `xpEarned: 0`. |
@@ -273,6 +278,7 @@ Dados de estudo (XP, sequência, plano, progresso) ficam só no Firestore, nunca
 | `lessons` | Hoje por lição de curso: courseId, lessonId, order (posição no curso, começando em 1), kind (`lesson` ou `challenge`), xp, published. O ID do documento é `{courseId}_{lessonId}`. O conteúdo dos exercícios fica no app. |
 | `exercises` | lessonId, tipo, enunciado, opções, resposta/validador |
 | `progress` | Hoje por curso: userId, courseId, enrolled, lessonsDone, enrolledAt, updatedAt. O progresso por lição (lessonId, status, score, attempts, completedAt) será acrescentado com as lições. |
+| `pushTokens` | Aparelhos que recebem notificações (id = SHA-256 do token): userId, token, platform e updatedAt. Apagada junto com a conta. |
 | `history` | Uma entrada por lição concluída (id `{userId}_{courseId}_{lessonId}`): userId, courseId, lessonId, xp ganho, hits e total (acertos, ou nulos se o app não relatou) e completedAt. Gravada na mesma transação que conclui a lição. Apagada junto com a conta. |
 | `lessonContents` | Texto e exercícios de cada lição (id `{courseId}_{lessonId}`): courseId, lessonId, intro e exercises. Gravada por `scripts/seed-lesson-contents.ts`. |
 | `stats` | userId, xp, streak, lastStudyDate (`aaaa-mm-dd` ou data do Firestore), totalLessons, dailyXp e dailyXpDate (XP do dia e o dia a que ele se refere, em `aaaa-mm-dd`; gravados ao concluir uma lição), weeklyXp e weeklyXpWeek (XP da semana e a segunda-feira dela; quando a semana muda, o valor antigo é ignorado), achievements (ids das conquistas ganhas) |
@@ -319,6 +325,7 @@ Antes da primeira execução, crie a tabela `users` no Supabase (SQL Editor) com
 | `npm run build` | Compila o TypeScript para a pasta `dist/`. |
 | `npm start` | Executa a versão compilada (produção). |
 | `npx tsx scripts/seed-lessons.ts` | Grava a lista de lições dos cursos no Firestore (rode uma vez, e de novo quando acrescentar lições). Grava no projeto do `.env`. |
+| `npx tsx scripts/backup.ts` | Exporta os dados dos alunos (Firestore e tabela `users` do Supabase) para `backups/<data>/*.json`. Só lê. A pasta tem dados pessoais e está no `.gitignore`: guarde fora do Git, em local seguro. |
 | `npx tsx scripts/seed-lesson-contents.ts` | Grava o conteúdo das lições (texto e exercícios) no Firestore. Rode depois do `seed-lessons`. Grava no projeto do `.env`. |
 | `npx tsx scripts/seed-courses.ts` | Grava o catálogo de cursos no Firestore (rode uma vez, e de novo quando mudar o catálogo). Grava no projeto do `.env`. |
 
@@ -359,3 +366,11 @@ Este repositório é mantido pela equipe responsável pela Codly. Salvo disposi�
 **Codly — Aprenda. Pratique. Evolua.**
 
 </div>
+
+## Segurança, backup e monitoramento
+
+- **Regras do Firestore** (`firestore.rules`): negam todo acesso direto. Só a API (credencial de administrador, que ignora as regras) lê e grava. Publique com `firebase deploy --only firestore:rules` ou colando o arquivo em Firestore > Regras. As regras antigas permitiam o app ler e criar o documento do usuário, o que o app não usa.
+- **Dependências:** rode `npm audit --omit=dev` de tempos em tempos e `npm audit fix` (sem `--force`).
+- **Backup gerenciado (recomendado, agenda diária com 7 dias de retenção):** `gcloud firestore backups schedules create --database="(default)" --recurrence=daily --retention=7d --project=codly-app-cd5ae`. No Supabase, ative os backups diários do projeto (plano Pro) ou rode `pg_dump`. O `scripts/backup.ts` é a cópia manual em JSON, útil antes de mudanças grandes.
+- **Monitoramento:** crie um projeto Node no Sentry e coloque o DSN em `SENTRY_DSN` (Vercel). Sem a variável, nada é enviado.
+- **Notificações push:** as mensagens saem pelo Firebase Cloud Messaging com a mesma credencial de administrador. Para iOS, envie a chave APNs em Firebase > Configurações do projeto > Cloud Messaging.

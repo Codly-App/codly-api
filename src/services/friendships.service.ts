@@ -5,6 +5,7 @@ import { collections } from "../config/collections";
 import { db } from "../config/firebase";
 import { HttpError } from "../errors/HttpError";
 import { grantAchievement } from "./achievementGrants.service";
+import { notifyUser } from "./push.service";
 import { privacyOf } from "./settings.service";
 
 export type Relation = "none" | "friend" | "sent" | "received";
@@ -16,6 +17,12 @@ export interface FriendLinks {
 }
 
 const friendships = () => db.collection(collections.friendships);
+
+async function nameOf(userId: string) {
+    const data = (await db.collection(collections.users).doc(userId).get()).data();
+
+    return String(data?.nome ?? data?.name ?? "Alguém");
+}
 
 const idOf = (from: string, to: string) => `${from}_${to}`;
 
@@ -75,6 +82,11 @@ export async function respondToRequest(
             grantAchievement(userId, "first-friend"),
             grantAchievement(fromId, "first-friend"),
         ]);
+
+        await notifyUser(fromId, "friendActivity", {
+            title: "Pedido aceito",
+            body: `${await nameOf(userId)} aceitou seu pedido de amizade.`,
+        });
     } else {
         await ref.delete();
     }
@@ -112,6 +124,11 @@ export async function sendRequest(userId: string, targetId: string) {
         friendId: targetId,
         status: "pending",
         createdAt: FieldValue.serverTimestamp(),
+    });
+
+    await notifyUser(targetId, "friendActivity", {
+        title: "Novo pedido de amizade",
+        body: `${await nameOf(userId)} quer ser seu amigo.`,
     });
 }
 

@@ -1,3 +1,6 @@
+// Lista os cursos com o que está bloqueado e ativa ou remove um curso do aluno.
+// As regras de plano e de limite são aplicadas aqui.
+
 import { FieldValue } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
@@ -7,7 +10,6 @@ import { getUserPlan, toPlanId } from "./subscriptions.service";
 
 type LockReason = "plan" | "limit";
 
-/** Plano do curso. Se o dado estiver inválido, exige o Pro (nunca libera por engano). */
 export function requiredPlanOf(value: unknown): PlanId {
     return toPlanId(value) ?? "pro";
 }
@@ -91,7 +93,6 @@ export async function setEnrollment(
 
     const userPlan = await getUserPlan(userId);
 
-    // Só adicionar depende do plano. Remover é sempre permitido.
     if (enrolled && isLocked(userPlan, requiredPlanOf(course.requiredPlan))) {
         throw new HttpError(403, "Este curso é exclusivo do plano Pro.");
     }
@@ -111,7 +112,6 @@ export async function setEnrollment(
 
         if (!enrolled) {
             if (snapshot.exists) {
-                // Mantém lessonsDone: o progresso fica salvo
                 tx.set(
                     progressRef,
                     { enrolled: false, updatedAt: FieldValue.serverTimestamp() },
@@ -121,7 +121,6 @@ export async function setEnrollment(
             return;
         }
 
-        // Já estava ativo: repetir o pedido não conta no limite
         if (current?.enrolled !== true) {
             const active = await tx.get(activeQuery);
 

@@ -1,6 +1,7 @@
+// Regra de validação do id do curso recebido na URL.
+
 import { z } from "zod";
 
-/** ID do curso vindo da URL. Bloqueia "/" e caracteres estranhos. */
 export const courseParamSchema = z.object({
     courseId: z
         .string()

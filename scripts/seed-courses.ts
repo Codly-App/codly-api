@@ -1,3 +1,6 @@
+// Grava no Firestore a lista de cursos do app (nome, ícone, plano e total de lições).
+// Rode de novo sempre que um curso novo for criado ou mudar.
+
 import { collections } from "../src/config/collections";
 import { db } from "../src/config/firebase";
 
@@ -37,6 +40,33 @@ const courses = [
         lessonsTotal: 28,
         requiredPlan: "pro",
         order: 4,
+    },
+    {
+        id: "python-basico",
+        title: "Python do zero",
+        description: "Variáveis, decisões, laços, funções e coleções em Python.",
+        iconKey: "python",
+        lessonsTotal: 24,
+        requiredPlan: "free",
+        order: 5,
+    },
+    {
+        id: "html-css",
+        title: "HTML e CSS do zero",
+        description: "Monte páginas e estilize com CSS, flexbox e layout responsivo.",
+        iconKey: "web",
+        lessonsTotal: 24,
+        requiredPlan: "free",
+        order: 6,
+    },
+    {
+        id: "java-basico",
+        title: "Java do zero",
+        description: "Sintaxe, métodos e orientação a objetos em Java.",
+        iconKey: "java",
+        lessonsTotal: 24,
+        requiredPlan: "pro",
+        order: 7,
     },
 ];
 

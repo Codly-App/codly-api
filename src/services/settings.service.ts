@@ -1,3 +1,5 @@
+// Lê e grava as opções do aluno (privacidade, preferências e notificações).
+
 import type { DocumentData } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
@@ -16,7 +18,6 @@ function withDefaults(saved: DocumentData | undefined) {
     };
 }
 
-/** Opções de privacidade de um usuário (o que ele salvou por cima dos padrões). */
 export function privacyOf(userData: DocumentData | undefined) {
     return { ...defaultSettings.privacy, ...userData?.settings?.privacy };
 }
@@ -31,7 +32,6 @@ export async function updateSettings(
     userId: string,
     patch: UpdateSettingsInput,
 ) {
-    // merge: true junta campo a campo, sem apagar o que não veio no pedido
     await db
         .collection(collections.users)
         .doc(userId)

@@ -1,12 +1,15 @@
+// Responde aos erros da API e às rotas que não existem, sem mostrar detalhes internos.
+
 import type { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
+import { reportError } from "../config/sentry";
 import { HttpError } from "../errors/HttpError";
 
 export function notFound(_req: Request, res: Response) {
     res.status(404).json({ message: "Rota não encontrada." });
 }
 
-export function errorHandler(
+export async function errorHandler(
     err: unknown,
     req: Request,
     res: Response,
@@ -37,5 +40,6 @@ export function errorHandler(
     }
 
     console.error(`[erro] ${req.method} ${req.path}`, err);
+    await reportError(err);
     res.status(500).json({ message: "Erro interno. Tente novamente." });
 }
