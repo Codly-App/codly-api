@@ -49,3 +49,12 @@ export function currentStreak(stats: DocumentData | undefined): number {
 export function currentWeeklyXp(stats: DocumentData | undefined): number {
     return stats?.weeklyXpWeek === weekKey() ? Number(stats?.weeklyXp ?? 0) : 0;
 }
+
+export function nextStreak(stats: DocumentData | undefined): number {
+    const last = toDayKey(stats?.lastStudyDate);
+    const streak = Number(stats?.streak ?? 0);
+
+    if (last === todayKey()) return Math.max(streak, 1);
+
+    return last === yesterdayKey() ? streak + 1 : 1;
+}

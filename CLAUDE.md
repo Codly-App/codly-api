@@ -72,6 +72,7 @@ API Node.js (Express 5 + TypeScript) da plataforma Codly. Valida o login do Fire
 
 - TypeScript estrito. Sem `any`, sem `@ts-ignore`.
 - CommonJS: imports sem extensão (`"./app"`, não `"./app.js"`). Não adicione `"type": "module"`.
+- Testes: `npm test` roda os testes de `tests/` (`*.test.ts`, `node:test` com `tsx`). Regra de negócio nova (XP, sequência, conquistas, validações) nasce com teste. Funções que fazem conta ficam puras e em arquivos que não importam o Firebase, para testar sem banco (por isso `grantAchievement` fica em `achievementGrants.service.ts`). Rode `npx tsc --noEmit` e `npm test` antes de commitar.
 - Comentários: não deixe comentários soltos no código. Cada arquivo começa com um comentário de até 3 linhas, em linguagem simples, dizendo o que ele é. Vale para todo arquivo novo ou alterado.
 - Prefira exportação nomeada (`export function`, `export const`). Sem `export default`, com uma única exceção: `src/app.ts` exporta o `app` como padrão, porque a Vercel exige.
 - Mantenha o `engines.node` em `22.x` e o `overrides` de `jwks-rsa` no `package.json`: sem o override a validação do token quebra em produção (`ERR_REQUIRE_ESM`).

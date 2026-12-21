@@ -1,8 +1,5 @@
 // Decide quais conquistas o aluno ganhou e as lista com as que ele já tem.
-// Também dá conquistas diretas, como a do primeiro amigo.
-import { FieldValue } from "firebase-admin/firestore";
-import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+// Só faz contas, sem acessar o banco: quem grava é o serviço de lições.
 import { type AchievementId, achievements } from "../config/achievements";
 
 interface AchievementProgress {
@@ -39,11 +36,4 @@ export function listAchievements(unlocked: readonly string[]) {
         ...item,
         unlocked: unlocked.includes(item.id),
     }));
-}
-
-export async function grantAchievement(userId: string, id: AchievementId) {
-    await db
-        .collection(collections.stats)
-        .doc(userId)
-        .set({ achievements: FieldValue.arrayUnion(id) }, { merge: true });
 }

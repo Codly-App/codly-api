@@ -10,10 +10,10 @@ import { newAchievements } from "./achievements.service";
 import { isLocked, requiredPlanOf } from "./courses.service";
 import {
     currentWeeklyXp,
+    nextStreak,
     toDayKey,
     todayKey,
     weekKey,
-    yesterdayKey,
 } from "./day.service";
 import { getUserPlan } from "./subscriptions.service";
 import { calculateXp, dailyGoalOf } from "./xp.service";
@@ -93,13 +93,7 @@ export async function completeLesson(
 
         const stats = statsSnap.data() ?? {};
         const today = todayKey();
-        const last = toDayKey(stats.lastStudyDate);
-
-        let streak = Number(stats.streak ?? 0);
-
-        if (last !== today) {
-            streak = last === yesterdayKey() ? streak + 1 : 1;
-        }
+        const streak = nextStreak(stats);
 
         const dailyXp =
             toDayKey(stats.dailyXpDate) === today
@@ -124,7 +118,7 @@ export async function completeLesson(
             unlocked,
             xp: xpAfter,
             totalLessons: Number(stats.totalLessons ?? 0) + 1,
-            streak: Math.max(streak, 1),
+            streak,
             courseFinished: order >= Number(course.lessonsTotal ?? 0),
             perfect: xp.perfect,
             level: levelOf(xpAfter),
@@ -142,7 +136,7 @@ export async function completeLesson(
                 weeklyXp,
                 weeklyXpWeek: weekKey(),
                 totalLessons: FieldValue.increment(1),
-                streak: Math.max(streak, 1),
+                streak,
                 lastStudyDate: today,
                 dailyXp: dailyXp + xp.total,
                 dailyXpDate: today,

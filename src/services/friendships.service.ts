@@ -4,7 +4,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
 import { HttpError } from "../errors/HttpError";
-import { grantAchievement } from "./achievements.service";
+import { grantAchievement } from "./achievementGrants.service";
 import { privacyOf } from "./settings.service";
 
 export type Relation = "none" | "friend" | "sent" | "received";
