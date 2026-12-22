@@ -52,6 +52,7 @@ const COURSES: Record<string, { folder: string; units: string[] }> = {
 interface LessonFile {
     id: string;
     intro: string;
+    theory?: unknown[];
     exercises: unknown[];
 }
 
@@ -64,7 +65,13 @@ async function main() {
 
             return lessons.map((lesson) => ({
                 key: `${courseId}_${lesson.id}`,
-                data: { courseId, lessonId: lesson.id, intro: lesson.intro, exercises: lesson.exercises },
+                data: {
+                    courseId,
+                    lessonId: lesson.id,
+                    intro: lesson.intro,
+                    ...(lesson.theory && { theory: lesson.theory }),
+                    exercises: lesson.exercises,
+                },
             }));
         }),
     );

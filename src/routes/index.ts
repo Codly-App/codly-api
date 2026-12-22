@@ -6,6 +6,7 @@ import { authFailLimiter, userLimiter } from "../middlewares/rateLimit";
 import { avatarRouter } from "./avatar";
 import { pushRouter } from "./push";
 import { coursesRouter } from "./courses";
+import { cronRouter } from "./cron";
 import { friendsRouter } from "./friends";
 import { healthRouter } from "./health";
 import { historyRouter } from "./history";
@@ -16,6 +17,7 @@ import { lessonsRouter } from "./lessons";
 export const routes = Router();
 
 routes.use(healthRouter);
+routes.use(cronRouter);
 
 routes.use(authFailLimiter, requireAuth, userLimiter);
 

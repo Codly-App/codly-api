@@ -4,7 +4,7 @@ import { getMessaging } from "firebase-admin/messaging";
 import { getSettings } from "./settings.service";
 import { dropPushTokens, listPushTokens } from "./pushTokens.service";
 
-export type PushKind = "achievements" | "friendActivity";
+export type PushKind = "achievements" | "friendActivity" | "dailyReminder";
 
 const DEAD = [
     "messaging/registration-token-not-registered",
@@ -15,13 +15,14 @@ export async function notifyUser(
     userId: string,
     kind: PushKind,
     message: { title: string; body: string },
+    platform?: "web",
 ) {
     try {
         const settings = await getSettings(userId);
 
         if (!settings.notifications[kind]) return;
 
-        const tokens = await listPushTokens(userId);
+        const tokens = await listPushTokens(userId, platform);
 
         if (tokens.length === 0) return;
 

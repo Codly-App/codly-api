@@ -55,5 +55,6 @@ export async function getLessonContent(
         id: lessonId,
         intro: String(content.intro ?? ""),
         exercises: Array.isArray(content.exercises) ? content.exercises : [],
+        ...(Array.isArray(content.theory) && { theory: content.theory }),
     };
 }

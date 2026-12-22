@@ -41,6 +41,14 @@ describe("conteúdo da lição", () => {
         assert.equal(content.exercises.length, 1);
     });
 
+    it("entrega a explicação quando a lição tem uma, e omite quando não tem", async () => {
+        assert.equal("theory" in (await getLessonContent("A", "c", "l1")), false);
+
+        fake.seed("lessonContents", "c_l1", { intro: "i", theory: [{ title: "t", text: "x" }], exercises: [] });
+
+        assert.deepEqual((await getLessonContent("A", "c", "l1")).theory, [{ title: "t", text: "x" }]);
+    });
+
     it("o curso ativo de um aluno não libera o conteúdo para outro", async () => {
         await assert.rejects(getLessonContent("B", "c", "l1"), status(403));
     });

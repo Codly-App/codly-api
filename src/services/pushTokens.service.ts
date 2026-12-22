@@ -13,7 +13,7 @@ export const tokenId = (token: string) =>
 export async function savePushToken(
     userId: string,
     token: string,
-    platform: "android" | "ios",
+    platform: "android" | "ios" | "web",
 ) {
     await tokens().doc(tokenId(token)).set({
         userId,
@@ -29,10 +29,18 @@ export async function removePushToken(userId: string, token: string) {
     if ((await ref.get()).data()?.userId === userId) await ref.delete();
 }
 
-export async function listPushTokens(userId: string) {
+export async function listPushTokens(userId: string, platform?: "web") {
     const snapshot = await tokens().where("userId", "==", userId).get();
 
-    return snapshot.docs.map((doc) => doc.data().token as string);
+    return snapshot.docs
+        .filter((doc) => !platform || doc.data().platform === platform)
+        .map((doc) => doc.data().token as string);
+}
+
+export async function listUsersWithWebPush() {
+    const snapshot = await tokens().where("platform", "==", "web").get();
+
+    return [...new Set(snapshot.docs.map((doc) => doc.data().userId as string))];
 }
 
 export async function dropPushTokens(list: string[]) {
