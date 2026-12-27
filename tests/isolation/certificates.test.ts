@@ -13,6 +13,8 @@ before(async () => {
 beforeEach(() => {
     fake.reset();
     fake.seed("courses", "c", { title: "SQL", lessonsTotal: 2 });
+    fake.seed("courses", "sql-basico", { title: "SQL", lessonsTotal: 1 });
+    fake.seed("progress", "A_sql-basico", { userId: "A", courseId: "sql-basico", lessonsDone: 1 });
     fake.seed("users", "A", { name: "Ana Lima", email: "a@x.com" });
     fake.seed("progress", "A_c", { userId: "A", courseId: "c", lessonsDone: 2 });
     fake.seed("progress", "B_c", { userId: "B", courseId: "c", lessonsDone: 1 });
@@ -30,6 +32,10 @@ describe("certificados", () => {
 
         assert.equal(found.userName, "Ana Lima");
         assert.equal("userId" in found || "email" in found, false);
+    });
+
+    it("leva a carga horária do curso", async () => {
+        assert.equal((await service.issueCertificate("A", "sql-basico")).hours, 6);
     });
 
     it("recusa quem não terminou o curso", async () => {

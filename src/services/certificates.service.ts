@@ -4,6 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { FieldValue, type Timestamp } from "firebase-admin/firestore";
 import { collections } from "../config/collections";
 import { db } from "../config/firebase";
+import { workloadHours } from "../config/workload";
 import { HttpError } from "../errors/HttpError";
 import { toPublicUser } from "./publicUser.service";
 
@@ -20,6 +21,7 @@ function toCertificate(data: Record<string, unknown>) {
         courseTitle: String(data.courseTitle),
         userName: String(data.userName),
         lessons: Number(data.lessons),
+        hours: Number(data.hours ?? workloadHours[String(data.courseId)] ?? 0),
         issuedAt: (data.issuedAt as Timestamp).toDate().toISOString(),
     };
 }
@@ -83,6 +85,7 @@ export async function issueCertificate(userId: string, courseId: string) {
         courseTitle: String(course.data()?.title ?? ""),
         userName,
         lessons: total,
+        hours: workloadHours[courseId] ?? 0,
         issuedAt: FieldValue.serverTimestamp(),
     });
 
