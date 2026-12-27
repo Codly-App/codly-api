@@ -16,6 +16,7 @@ const EXPORTED = [
     collections.mistakes,
     collections.duos,
     collections.projects,
+    collections.certificates,
 ];
 
 function plain(value: unknown): unknown {

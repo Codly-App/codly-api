@@ -4,6 +4,8 @@ import { Router } from "express";
 import { requireAuth } from "../middlewares/auth";
 import { authFailLimiter, userLimiter } from "../middlewares/rateLimit";
 import { avatarRouter } from "./avatar";
+import { certificatesRouter } from "./certificates";
+import { verifyRouter } from "./verify";
 import { pushRouter } from "./push";
 import { coursesRouter } from "./courses";
 import { cronRouter } from "./cron";
@@ -21,6 +23,7 @@ export const routes = Router();
 
 routes.use(healthRouter);
 routes.use(cronRouter);
+routes.use(verifyRouter);
 
 routes.use(authFailLimiter, requireAuth, userLimiter);
 
@@ -31,6 +34,7 @@ routes.use(lessonsRouter);
 routes.use(coursesRouter);
 routes.use(friendsRouter);
 routes.use(historyRouter);
+routes.use(certificatesRouter);
 routes.use(duosRouter);
 routes.use(mistakesRouter);
 routes.use(projectsRouter);

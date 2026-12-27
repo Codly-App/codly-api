@@ -16,4 +16,5 @@ export const collections = {
     mistakes: "mistakes",
     duos: "duos",
     projects: "projects",
+    certificates: "certificates",
 } as const;
