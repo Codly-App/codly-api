@@ -1,6 +1,7 @@
 // Carga horária que sai no certificado de cada curso, em horas.
 // É uma estimativa de cerca de 15 minutos por lição, entre explicação, exercícios e prática.
 export const workloadHours: Record<string, number> = {
+    "logica-programacao": 6,
     "sql-basico": 6,
     "js-basico": 6,
     "sql-avancado": 5,

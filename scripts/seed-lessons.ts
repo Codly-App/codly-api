@@ -7,6 +7,7 @@ const LESSON_XP = 10;
 const CHALLENGE_XP = 25;
 
 const COURSES: Record<string, string[]> = {
+    "logica-programacao": ["algoritmos", "variaveis", "decisoes", "lacos", "vetores", "funcoes"],
     "sql-basico": ["banco", "select", "where", "ordem", "agregacao", "join"],
     "js-basico": ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],
     "python-basico": ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],

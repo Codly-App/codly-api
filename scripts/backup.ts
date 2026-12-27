@@ -17,6 +17,8 @@ const EXPORTED = [
     collections.duos,
     collections.projects,
     collections.certificates,
+    collections.reviews,
+    collections.daily,
 ];
 
 function plain(value: unknown): unknown {

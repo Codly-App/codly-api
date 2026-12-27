@@ -22,6 +22,10 @@ export function yesterdayKey() {
     return dayKey(new Date(Date.now() - DAY_MS));
 }
 
+export function addDays(day: string, days: number) {
+    return new Date(Date.parse(day) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
 export function weekKey(date = new Date()) {
     const [year, month, day] = dayKey(date).split("-").map(Number);
     const monday = new Date(Date.UTC(year, month - 1, day));

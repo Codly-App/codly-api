@@ -11,6 +11,10 @@ const root = resolve(
 );
 
 const COURSES: Record<string, { folder: string; units: string[] }> = {
+    "logica-programacao": {
+        folder: "logica",
+        units: ["algoritmos", "variaveis", "decisoes", "lacos", "vetores", "funcoes"],
+    },
     "sql-basico": {
         folder: "sql",
         units: ["banco", "select", "where", "ordem", "agregacao", "join"],

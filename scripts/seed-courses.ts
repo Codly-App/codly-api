@@ -6,6 +6,15 @@ import { db } from "../src/config/firebase";
 
 const courses = [
     {
+        id: "logica-programacao",
+        title: "Lógica de programação",
+        description: "Comece do zero: algoritmos, decisões, repetições, listas e funções.",
+        iconKey: "logic",
+        lessonsTotal: 24,
+        requiredPlan: "free",
+        order: 0,
+    },
+    {
         id: "sql-basico",
         title: "SQL do zero",
         description: "Consultas, filtros e junções para ler qualquer banco de dados.",
