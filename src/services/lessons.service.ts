@@ -10,6 +10,7 @@ import { newAchievements } from "./achievements.service";
 import { isLocked, requiredPlanOf } from "./courses.service";
 import {
     currentWeeklyXp,
+    nextFreezes,
     nextStreak,
     toDayKey,
     todayKey,
@@ -149,6 +150,7 @@ export async function completeLesson(
                 weeklyXpWeek: weekKey(),
                 totalLessons: FieldValue.increment(1),
                 streak,
+                streakFreezes: nextFreezes(stats),
                 lastStudyDate: today,
                 dailyXp: dailyXp + xp.total,
                 dailyXpDate: today,

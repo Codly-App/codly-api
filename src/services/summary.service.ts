@@ -5,7 +5,13 @@ import { collections } from "../config/collections";
 import { db } from "../config/firebase";
 import { levelOf, levels } from "../config/levels";
 import { listAchievements } from "./achievements.service";
-import { currentWeeklyXp, todayKey, toDayKey, yesterdayKey } from "./day.service";
+import {
+    currentStreak,
+    currentWeeklyXp,
+    freezesLeft,
+    todayKey,
+    toDayKey,
+} from "./day.service";
 import { getUserPlan } from "./subscriptions.service";
 import { dailyGoalOf } from "./xp.service";
 
@@ -38,10 +44,6 @@ export async function getSummary(userId: string) {
     }
 
     const today = todayKey();
-    const yesterday = yesterdayKey();
-    const lastStudy = toDayKey(stats?.lastStudyDate);
-
-    const streakAlive = lastStudy === today || lastStudy === yesterday;
     const xp = Number(stats?.xp ?? 0);
 
     const targetXp = dailyGoalOf(user);
@@ -83,7 +85,8 @@ export async function getSummary(userId: string) {
         plan,
         stats: {
             xp,
-            streak: streakAlive ? Number(stats?.streak ?? 0) : 0,
+            streak: currentStreak(stats),
+            streakFreezes: freezesLeft(stats),
             level: levelOf(xp),
             weeklyXp: currentWeeklyXp(stats),
             levelXp: xp % levels.xpPerLevel,

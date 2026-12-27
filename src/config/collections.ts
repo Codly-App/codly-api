@@ -13,4 +13,7 @@ export const collections = {
     history: "history",
     lessonContents: "lessonContents",
     pushTokens: "pushTokens",
+    mistakes: "mistakes",
+    duos: "duos",
+    projects: "projects",
 } as const;

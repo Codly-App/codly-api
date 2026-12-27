@@ -22,6 +22,10 @@ export async function deleteAccount(userId: string) {
     await Promise.all([
         deleteWhere(collections.progress, "userId", userId),
         deleteWhere(collections.history, "userId", userId),
+        deleteWhere(collections.mistakes, "userId", userId),
+        deleteWhere(collections.projects, "userId", userId),
+        deleteWhere(collections.duos, "a", userId),
+        deleteWhere(collections.duos, "b", userId),
         deleteWhere(collections.friendships, "userId", userId),
         deleteWhere(collections.friendships, "friendId", userId),
         deleteAvatars(userId),

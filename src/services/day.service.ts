@@ -2,6 +2,7 @@
 // Usado na sequência diária e no XP da semana.
 import type { DocumentData, Timestamp } from "firebase-admin/firestore";
 import { levels } from "../config/levels";
+import { streakRules } from "../config/streak";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -39,11 +40,30 @@ export function toDayKey(value: unknown): string | null {
 
     return null;
 }
-export function currentStreak(stats: DocumentData | undefined): number {
+// Dias sem estudar entre o último estudo e hoje (0 se estudou hoje ou ontem).
+export function missedDays(stats: DocumentData | undefined): number {
     const last = toDayKey(stats?.lastStudyDate);
-    const alive = last === todayKey() || last === yesterdayKey();
 
-    return alive ? Number(stats?.streak ?? 0) : 0;
+    if (!last) return Number.POSITIVE_INFINITY;
+
+    const days = Math.round((Date.parse(todayKey()) - Date.parse(last)) / DAY_MS);
+
+    return Math.max(days - 1, 0);
+}
+
+export function freezesOf(stats: DocumentData | undefined): number {
+    return Number(stats?.streakFreezes ?? streakRules.startFreezes);
+}
+
+export function currentStreak(stats: DocumentData | undefined): number {
+    return missedDays(stats) <= freezesOf(stats) ? Number(stats?.streak ?? 0) : 0;
+}
+
+export function freezesLeft(stats: DocumentData | undefined): number {
+    const missed = missedDays(stats);
+    const freezes = freezesOf(stats);
+
+    return missed <= freezes ? freezes - missed : freezes;
 }
 
 export function currentWeeklyXp(stats: DocumentData | undefined): number {
@@ -52,9 +72,17 @@ export function currentWeeklyXp(stats: DocumentData | undefined): number {
 
 export function nextStreak(stats: DocumentData | undefined): number {
     const last = toDayKey(stats?.lastStudyDate);
-    const streak = Number(stats?.streak ?? 0);
 
-    if (last === todayKey()) return Math.max(streak, 1);
+    if (last === todayKey()) return Math.max(Number(stats?.streak ?? 0), 1);
 
-    return last === yesterdayKey() ? streak + 1 : 1;
+    return currentStreak(stats) + 1;
+}
+
+// Protetores depois de estudar: gasta os dias perdidos e ganha um a cada 7 dias de sequência.
+export function nextFreezes(stats: DocumentData | undefined): number {
+    if (toDayKey(stats?.lastStudyDate) === todayKey()) return freezesOf(stats);
+
+    const earned = nextStreak(stats) % streakRules.daysPerFreeze === 0 ? 1 : 0;
+
+    return Math.min(freezesLeft(stats) + earned, streakRules.maxFreezes);
 }

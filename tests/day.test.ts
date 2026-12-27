@@ -75,10 +75,10 @@ describe("sequência de dias", () => {
         assert.equal(nextStreak({ streak: 4, lastStudyDate: "2026-12-17" }), 4);
     });
 
-    it("volta a 1 quando pulou um dia", () => {
+    it("volta a 1 quando pulou um dia e não tem protetor", () => {
         fakeNow("2026-12-17T15:00:00Z");
 
-        assert.equal(nextStreak({ streak: 9, lastStudyDate: "2026-12-15" }), 1);
+        assert.equal(nextStreak({ streak: 9, lastStudyDate: "2026-12-15", streakFreezes: 0 }), 1);
     });
 
     it("mostra 0 quando a sequência já se perdeu", () => {

@@ -9,6 +9,7 @@ import {
 } from "../schemas/lessons.schema";
 import { getLessonContent } from "../services/lessonContent.service";
 import { notifyUser } from "../services/push.service";
+import { recordDuoStudy } from "../services/duos.service";
 import { completeLesson } from "../services/lessons.service";
 import { ensureUser } from "../services/users.service";
 
@@ -50,6 +51,8 @@ lessonsRouter.post(
         await ensureUser(user);
 
         const done = await completeLesson(user.id, courseId, lessonId, result);
+
+        if (!done.alreadyDone) await recordDuoStudy(user.id, done.xpEarned);
 
         if (done.newAchievements.length > 0) {
             await notifyUser(user.id, "achievements", {

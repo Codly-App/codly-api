@@ -5,6 +5,7 @@ import { collections } from "../config/collections";
 import { db } from "../config/firebase";
 import { HttpError } from "../errors/HttpError";
 import { grantAchievement } from "./achievementGrants.service";
+import { duoId } from "./duoId";
 import { notifyUser } from "./push.service";
 import { privacyOf } from "./settings.service";
 
@@ -136,5 +137,6 @@ export async function removeLink(userId: string, otherId: string) {
     await Promise.all([
         friendships().doc(idOf(userId, otherId)).delete(),
         friendships().doc(idOf(otherId, userId)).delete(),
+        db.collection(collections.duos).doc(duoId(userId, otherId)).delete(),
     ]);
 }
