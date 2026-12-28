@@ -20,6 +20,7 @@ import { historyRouter } from "./history";
 import { meRouter } from "./me";
 import { usersRouter } from "./users";
 import { lessonsRouter } from "./lessons";
+import { tutorRouter } from "./tutor";
 
 export const routes = Router();
 
@@ -33,6 +34,7 @@ routes.use(meRouter);
 routes.use(avatarRouter);
 routes.use(pushRouter);
 routes.use(lessonsRouter);
+routes.use(tutorRouter);
 routes.use(coursesRouter);
 routes.use(friendsRouter);
 routes.use(historyRouter);
