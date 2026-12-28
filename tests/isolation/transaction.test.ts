@@ -47,3 +47,19 @@ test("a busca de pessoas ignora maiúsculas e acentos", async () => {
         assert.deepEqual(found.map((user) => user.uid), ["u9"], term);
     }
 });
+
+test("perfil sem nome ou foto recebe os do login, sem trocar os que já existem", async () => {
+    const { ensureUser } = await import("../../src/services/users.service");
+    const login = { authId: "a", email: "a@exemplo.test", name: "Do Login", picture: "https://lh3.googleusercontent.com/f" };
+    const synced = { toMillis: () => Date.now() };
+
+    fake.seed("users", "semfoto", { nome: "", avatar: "", lastSyncAt: synced });
+    fake.seed("users", "comfoto", { nome: "B", avatar: "minha", lastSyncAt: synced });
+    await ensureUser({ ...login, id: "semfoto" });
+    await ensureUser({ ...login, id: "comfoto" });
+
+    assert.equal(fake.read("users", "semfoto")?.avatar, login.picture);
+    assert.equal(fake.read("users", "semfoto")?.nome, "Do Login");
+    assert.equal(fake.read("users", "comfoto")?.avatar, "minha");
+    assert.equal(fake.read("users", "comfoto")?.nome, "B");
+});

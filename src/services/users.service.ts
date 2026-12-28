@@ -40,7 +40,11 @@ export async function ensureUser(authUser: AuthUser) {
 
     const current = (await userRef.get()).data();
 
-    if (!needsSync(current)) {
+    const incomplete =
+        (Boolean(authUser.picture) && !current?.avatar) ||
+        (Boolean(authUser.name) && !current?.nome);
+
+    if (!needsSync(current) && !incomplete) {
         return toProfile(authUser.id, current ?? {});
     }
 
@@ -69,6 +73,8 @@ export async function ensureUser(authUser: AuthUser) {
             userRef,
             {
                 ...onlyOnCreate,
+                ...(authUser.picture && !userDoc.data()?.avatar && { avatar: authUser.picture }),
+                ...(authUser.name && !userDoc.data()?.nome && { nome: authUser.name }),
                 userId: authUser.id,
                 email: authUser.email,
                 lastSyncAt: FieldValue.serverTimestamp(),

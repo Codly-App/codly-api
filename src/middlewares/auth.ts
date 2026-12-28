@@ -1,10 +1,12 @@
 // Confere o token de login (Supabase) de cada pedido e identifica o aluno.
 
 import type { NextFunction, Request, Response } from "express";
+import { env } from "../config/env";
 import { security } from "../config/security";
 import { supabase } from "../config/supabase";
 import { HttpError } from "../errors/HttpError";
 import { findUserId } from "../services/identities.service";
+import { safeName, safePicture } from "../services/loginProfile";
 
 export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
     const header = req.headers.authorization;
@@ -32,8 +34,8 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
         id: await findUserId(claims.sub),
         authId: claims.sub,
         email: claims.email,
-        name: profile.full_name ?? profile.name,
-        picture: profile.avatar_url ?? profile.picture,
+        name: safeName(profile.full_name ?? profile.name),
+        picture: safePicture(profile.avatar_url ?? profile.picture, env.SUPABASE_URL),
     };
 
     next();
