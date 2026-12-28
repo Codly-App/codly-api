@@ -47,6 +47,106 @@ const COURSES: Record<string, { folder: string; units: string[] }> = {
         folder: "postgres-avancado",
         units: ["janelas", "indices", "transacoes", "jsonb", "plpgsql", "seguranca"],
     },
+    "c-avancado": {
+        folder: "c-avancado",
+        units: ["preprocessador", "bits", "ponteirosav", "tipos", "estruturas", "projetos"],
+    },
+    "c-basico": {
+        folder: "c-basico",
+        units: ["primeiros", "variaveis", "operadores", "decisoes", "repeticao", "vetores"],
+    },
+    "c-intermediario": {
+        folder: "c-intermediario",
+        units: ["funcoes", "ponteiros", "textos", "structs", "memoria", "arquivos"],
+    },
+    "csharp-avancado": {
+        folder: "csharp-avancado",
+        units: ["generics", "delegados", "tipos", "padroes", "iteradores", "assincrono"],
+    },
+    "csharp-basico": {
+        folder: "csharp-basico",
+        units: ["primeiros", "variaveis", "decisoes", "repeticoes", "arrays", "metodos"],
+    },
+    "csharp-intermediario": {
+        folder: "csharp-intermediario",
+        units: ["classes", "heranca", "colecoes", "textos", "excecoes", "linq"],
+    },
+    "go-avancado": {
+        folder: "go-avancado",
+        units: ["goroutines", "canais", "sincronizacao", "contexto", "genericos", "testes"],
+    },
+    "go-basico": {
+        folder: "go-basico",
+        units: ["primeirospassos", "variaveis", "operadores", "condicoes", "repeticao", "funcoes"],
+    },
+    "go-intermediario": {
+        folder: "go-intermediario",
+        units: ["slices", "mapas", "ponteiros", "structs", "interfaces", "erros"],
+    },
+    "html-css-avancado": {
+        folder: "html-css-avancado",
+        units: ["cascata", "animacoes", "arquitetura", "adaptacao", "acessibilidade", "desempenho"],
+    },
+    "html-css-intermediario": {
+        folder: "html-css-intermediario",
+        units: ["posicao", "grade", "combinadores", "variaveis", "efeitos", "formularios"],
+    },
+    "java-avancado": {
+        folder: "java-avancado",
+        units: ["lambdas", "streams", "moderno", "concorrencia", "memoria", "projeto"],
+    },
+    "java-intermediario": {
+        folder: "java-intermediario",
+        units: ["polimorfismo", "colecoes", "excecoes", "textos", "genericos", "objetos"],
+    },
+    "js-intermediario": {
+        folder: "js-intermediario",
+        units: ["textos", "tipos", "listas", "numeros", "conjuntos", "json"],
+    },
+    "logica-avancado": {
+        folder: "logica-avancado",
+        units: ["recursao", "complexidade", "mapas", "dividir", "dinamica", "grafos"],
+    },
+    "logica-intermediario": {
+        folder: "logica-intermediario",
+        units: ["textos", "matrizes", "objetos", "busca", "ordenacao", "pilhasfilas"],
+    },
+    "python-avancado": {
+        folder: "python-avancado",
+        units: ["geradores", "decoradores", "modelos", "contextos", "tipos", "eficiencia"],
+    },
+    "python-intermediario": {
+        folder: "python-intermediario",
+        units: ["compreensoes", "textos", "estruturas", "iteracao", "erros", "classes"],
+    },
+    "react-avancado": {
+        folder: "react-avancado",
+        units: ["reducer", "desempenho", "concorrencia", "dados", "acoes", "padroes"],
+    },
+    "react-basico": {
+        folder: "react-basico",
+        units: ["primeirospassos", "componentes", "props", "eventos", "estado", "listas"],
+    },
+    "react-intermediario": {
+        folder: "react-intermediario",
+        units: ["estadocomplexo", "formularios", "efeitos", "refs", "compartilhar", "hooksproprios"],
+    },
+    "sql-intermediario": {
+        folder: "sql-intermediario",
+        units: ["filtros", "calculos", "escrita", "tabelas", "relatorios", "reuso"],
+    },
+    "typescript-avancado": {
+        folder: "typescript-avancado",
+        units: ["genericos", "operadores", "utilitarios", "mapeados", "condicionais", "seguranca"],
+    },
+    "typescript-basico": {
+        folder: "typescript-basico",
+        units: ["primeiros", "operacoes", "decisoes", "repeticoes", "funcoes", "colecoes"],
+    },
+    "typescript-intermediario": {
+        folder: "typescript-intermediario",
+        units: ["interfaces", "unioes", "assinaturas", "listas", "classes", "assincrono"],
+    },
     "sql-avancado": {
         folder: "sql-avancado",
         units: ["subconsultas", "joinsavancado", "casewhen", "janelas", "indices"],
