@@ -1,5 +1,5 @@
 // Lista os cursos com o que está bloqueado e ativa ou remove um curso do aluno.
-// As regras de plano e de limite são aplicadas aqui.
+// As regras de plano e de limite são aplicadas aqui: curso concluído não ocupa vaga.
 
 import { FieldValue } from "../database/values";
 import { collections } from "../config/collections";
@@ -16,6 +16,12 @@ export function requiredPlanOf(value: unknown): PlanId {
 
 export function isLocked(userPlan: PlanId, requiredPlan: PlanId) {
     return plans.levels[userPlan] < plans.levels[requiredPlan];
+}
+
+export function isFinished(lessonsDone: unknown, lessonsTotal: unknown) {
+    const total = Number(lessonsTotal ?? 0);
+
+    return total > 0 && Number(lessonsDone ?? 0) >= total;
 }
 
 function lockReasonOf(
@@ -42,9 +48,12 @@ export async function listCourses(userId: string) {
         progressSnap.docs.map((doc) => [doc.data().courseId as string, doc.data()]),
     );
 
-    const activeCount = progressSnap.docs.filter(
-        (doc) => doc.data().enrolled === true,
-    ).length;
+    const totals = new Map(coursesSnap.docs.map((doc) => [doc.id, doc.data().lessonsTotal]));
+    const activeCount = progressSnap.docs.filter((doc) => {
+        const { enrolled, courseId, lessonsDone } = doc.data();
+
+        return enrolled === true && !isFinished(lessonsDone, totals.get(courseId as string));
+    }).length;
     const limitReached =
         activeCount >= plans.limits[userPlan].maxActiveCourses;
 
@@ -70,7 +79,7 @@ export async function listCourses(userId: string) {
                     userPlan,
                     requiredPlan,
                     enrolled,
-                    limitReached,
+                    limitReached && !isFinished(progress?.lessonsDone, lessonsTotal),
                 ),
             };
         });
@@ -98,6 +107,8 @@ export async function setEnrollment(
     }
 
     const maxActive = plans.limits[userPlan].maxActiveCourses;
+    const courses = await db.collection(collections.courses).get();
+    const totals = new Map(courses.docs.map((doc) => [doc.id, doc.data().lessonsTotal]));
     const progressRef = db
         .collection(collections.progress)
         .doc(`${userId}_${courseId}`);
@@ -121,13 +132,18 @@ export async function setEnrollment(
             return;
         }
 
-        if (current?.enrolled !== true) {
+        if (current?.enrolled !== true && !isFinished(current?.lessonsDone, course.lessonsTotal)) {
             const active = await tx.get(activeQuery);
+            const unfinished = active.docs.filter((doc) => {
+                const { courseId: id, lessonsDone } = doc.data();
 
-            if (active.size >= maxActive) {
+                return !isFinished(lessonsDone, totals.get(id as string));
+            });
+
+            if (unfinished.length >= maxActive) {
                 throw new HttpError(
                     403,
-                    `Seu plano permite até ${maxActive} cursos ao mesmo tempo.`,
+                    `Você pode fazer até ${maxActive} cursos ao mesmo tempo. Termine um deles para abrir outro.`,
                 );
             }
         }

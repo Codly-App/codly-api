@@ -74,7 +74,7 @@ const courses = [
         description: "Sintaxe, métodos e orientação a objetos em Java.",
         iconKey: "java",
         lessonsTotal: 24,
-        requiredPlan: "pro",
+        requiredPlan: "free",
         order: 24,
     },
     {

@@ -305,7 +305,7 @@ Existem só dois planos, definidos em `src/config/plans.ts`:
 - Todo usuário novo começa no plano `free` (`plans.defaultPlan`).
 - A API calcula o plano que vale agora em `getUserPlan`: o Pro só vale com a assinatura ativa (`status: "active"`) ou com o período de teste em dia (`trialEndsAt`). Caso contrário, vale o gratuito.
 - Cada curso tem um `requiredPlan`. Se o usuário não tem esse plano, o curso vem com `lockReason: "plan"` e `PUT /me/courses/:courseId` responde `403`.
-- Se o usuário já está no limite de cursos ativos do plano, os outros cursos vêm com `lockReason: "limit"` e o `PUT` responde `403`. A contagem e a gravação acontecem na mesma transação, então dois pedidos ao mesmo tempo não passam do limite.
+- São até 3 cursos em andamento em qualquer plano; curso concluído não ocupa vaga. Se o usuário já está no limite, os outros cursos vêm com `lockReason: "limit"` e o `PUT` responde `403`. A contagem e a gravação acontecem na mesma transação, então dois pedidos ao mesmo tempo não passam do limite.
 - Quem tem um curso nunca o vê travado, mesmo se o plano mudar. As rotas de lição conferem o plano de novo.
 - Valor de plano desconhecido falha fechado: no usuário vira `free`, e no curso exige `pro`.
 - O período de teste de 7 dias (`trialDays`) ainda é criado para novos usuários, mas o plano inicial é o gratuito, então hoje ele não muda o acesso.
