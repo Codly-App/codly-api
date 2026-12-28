@@ -19,10 +19,10 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
         throw new HttpError(401, "Token inválido ou expirado.");
     }
 
-    const { data, error } = await supabase.auth.getClaims(token);
+    const { data } = await supabase.auth.getClaims(token).catch(() => ({ data: null }));
     const claims = data?.claims;
 
-    if (error || !claims?.sub || claims.role !== "authenticated") {
+    if (!claims?.sub || claims.role !== "authenticated") {
         throw new HttpError(401, "Token inválido ou expirado.");
     }
 
