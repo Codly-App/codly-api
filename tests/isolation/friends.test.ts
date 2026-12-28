@@ -2,6 +2,7 @@
 // ninguém desfaz amizade alheia e a privacidade de cada pessoa é respeitada.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
+import { Timestamp } from "../../src/database/values";
 import { installFakeDatabase } from "../helpers/fakeDatabase";
 
 const fake = installFakeDatabase();
@@ -113,11 +114,14 @@ describe("lista de amigos e privacidade", () => {
     });
 
     it("esconde o que o amigo escondeu e não vaza e-mail", async () => {
-        user("B", { showStreak: false, showOnlineStatus: false });
+        user("B", { showStreak: false, showOnlineStatus: false, showLastSeen: false });
         fake.seed("users", "B", {
             name: "Aluno B",
             email: "b@exemplo.com",
-            settings: { privacy: { showStreak: false, showOnlineStatus: false } },
+            lastActiveAt: Timestamp.fromMillis(Date.now()),
+            settings: {
+                privacy: { showStreak: false, showOnlineStatus: false, showLastSeen: false },
+            },
         });
         await friendships.sendRequest("A", "B");
         await friendships.respondToRequest("B", "A", true);
@@ -126,6 +130,19 @@ describe("lista de amigos e privacidade", () => {
 
         assert.equal(friend.streak, null);
         assert.equal(friend.online, null);
+        assert.equal(friend.lastSeenAt, null);
         assert.equal("email" in friend, false);
+    });
+
+    it("mostra quando o amigo foi visto por último, só se ele deixar", async () => {
+        const now = Date.now();
+
+        fake.seed("users", "B", { name: "Aluno B", lastActiveAt: Timestamp.fromMillis(now) });
+        await friendships.sendRequest("A", "B");
+        await friendships.respondToRequest("B", "A", true);
+
+        const [friend] = (await listFriends("A")).friends;
+
+        assert.equal(friend.lastSeenAt, new Date(now).toISOString());
     });
 });

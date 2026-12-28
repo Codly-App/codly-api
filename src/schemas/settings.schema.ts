@@ -17,6 +17,7 @@ export const updateSettingsSchema = z
                 showCurrentCourse: z.boolean(),
                 showInRanking: z.boolean(),
                 showStreak: z.boolean(),
+                showLastSeen: z.boolean(),
                 allowFriendRequests: z.boolean(),
             })
             .partial()

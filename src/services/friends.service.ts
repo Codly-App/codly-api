@@ -44,6 +44,7 @@ async function buildFriend(uid: string, user: DocumentData | undefined) {
     ]);
     const online =
         Date.now() - millisOf(user?.lastActiveAt) < levels.onlineWindowMs;
+    const lastSeen = millisOf(user?.lastActiveAt);
 
     return {
         ...toPublicUser(uid, user),
@@ -51,6 +52,8 @@ async function buildFriend(uid: string, user: DocumentData | undefined) {
         level: levelOf(Number(stats.data()?.xp ?? 0)),
         weeklyXp: currentWeeklyXp(stats.data()),
         online: privacy.showOnlineStatus ? online : null,
+        lastSeenAt:
+            privacy.showLastSeen && lastSeen > 0 ? new Date(lastSeen).toISOString() : null,
         currentCourse,
         streak: privacy.showStreak ? currentStreak(stats.data()) : null,
     };

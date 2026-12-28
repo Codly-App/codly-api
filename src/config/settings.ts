@@ -8,6 +8,7 @@ export const defaultSettings = {
         showCurrentCourse: true,
         showInRanking: true,
         showStreak: true,
+        showLastSeen: true,
         allowFriendRequests: true,
     },
     preferences: {
