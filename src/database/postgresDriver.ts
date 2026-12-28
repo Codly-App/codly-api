@@ -28,10 +28,10 @@ function storeOn(sql: postgres.Sql): Store {
             const where = json(Object.fromEntries(filters));
             const direction = order?.[1] === "desc" ? sql`desc` : sql`asc`;
             const starting = prefix
-                ? sql`and starts_with(data ->> ${prefix[0]}::text, ${prefix[1]})`
+                ? sql`and starts_with(lower(data ->> ${prefix[0]}::text), lower(${prefix[1]}))`
                 : sql``;
             const sorted = prefix
-                ? sql`order by data ->> ${prefix[0]}::text, id`
+                ? sql`order by lower(data ->> ${prefix[0]}::text), id`
                 : order
                 ? sql`and data ? ${order[0]}::text order by data -> ${order[0]}::text ${direction}, id`
                 : sql`order by id`;

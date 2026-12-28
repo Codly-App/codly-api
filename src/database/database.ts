@@ -48,7 +48,7 @@ export function createDatabase(driver: Driver) {
         }
     }
 
-    function transactionOn(store: Store) {
+    function transactionOn(store: Store, writes: ((store: Store) => Promise<void>)[]) {
         function get(ref: DocumentRef): Promise<DocumentSnapshot>;
         function get(query: Query): ReturnType<Query["get"]>;
         async function get(target: DocumentRef | Query) {
@@ -61,9 +61,12 @@ export function createDatabase(driver: Driver) {
 
         return {
             get,
-            set: (ref: DocumentRef, data: object, options?: SetOptions) =>
-                applySet(store, ref, data, options),
-            update: (ref: DocumentRef, data: object) => applyUpdate(store, ref, data),
+            set(ref: DocumentRef, data: object, options?: SetOptions) {
+                writes.push((target) => applySet(target, ref, data, options));
+            },
+            update(ref: DocumentRef, data: object) {
+                writes.push((target) => applyUpdate(target, ref, data));
+            },
         };
     }
 
@@ -71,7 +74,14 @@ export function createDatabase(driver: Driver) {
         collection: (name: string) => new Collection(name),
         getAll: (...refs: DocumentRef[]) => Promise.all(refs.map((ref) => ref.get())),
         runTransaction: <T>(work: (tx: ReturnType<typeof transactionOn>) => Promise<T>) =>
-            run((store) => work(transactionOn(store))),
+            run(async (store) => {
+                const writes: ((store: Store) => Promise<void>)[] = [];
+                const result = await work(transactionOn(store, writes));
+
+                for (const write of writes) await write(store);
+
+                return result;
+            }),
         batch() {
             const writes: ((store: Store) => Promise<void>)[] = [];
 

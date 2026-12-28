@@ -25,7 +25,9 @@ export function installFakeDatabase() {
                 const [field, start] = prefix;
 
                 rows = rows
-                    .filter(({ data }) => String(data[field] ?? "").startsWith(start))
+                    .filter(({ data }) =>
+                        String(data[field] ?? "").toLowerCase().startsWith(start.toLowerCase()),
+                    )
                     .sort((a, b) => String(a.data[field]).localeCompare(String(b.data[field])));
             }
 
@@ -40,7 +42,29 @@ export function installFakeDatabase() {
 
             return max === undefined ? rows : rows.slice(0, max);
         },
-        transaction: (run) => run(driver),
+        transaction: async (run) => {
+            let open = true;
+            const guard = async () => {
+                await new Promise((done) => setImmediate(done));
+                if (!open) throw new Error("Gravação depois do fim da transação.");
+            };
+
+            try {
+                return await run({
+                    ...driver,
+                    write: async (collection, id, data) => {
+                        await guard();
+                        await driver.write(collection, id, data);
+                    },
+                    remove: async (collection, id) => {
+                        await guard();
+                        await driver.remove(collection, id);
+                    },
+                });
+            } finally {
+                open = false;
+            }
+        },
     };
     const url = (path: string) => new URL(path, import.meta.url).href;
 
