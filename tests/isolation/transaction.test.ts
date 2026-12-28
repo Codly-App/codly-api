@@ -28,12 +28,20 @@ test("adicionar um curso fica salvo na conta", async () => {
     assert.equal(fake.read("progress", "u1_sql-basico")?.enrolled, true);
 });
 
-test("a busca de pessoas não diferencia maiúsculas de minúsculas", async () => {
+test("a busca de pessoas ignora maiúsculas e acentos", async () => {
     const { searchUsers } = await import("../../src/services/usersSearch.service");
 
     fake.seed("users", "u9", { nome: "Maria Souza" });
 
-    for (const term of ["maria", "MARIA", "Maria so"]) {
+    fake.seed("users", "u8", { nome: "João Conceição" });
+
+    for (const term of ["joao", "JOÃO", "joao concei"]) {
+        const found = await searchUsers(term, "u1");
+
+        assert.deepEqual(found.map((user) => user.uid), ["u8"], term);
+    }
+
+    for (const term of ["maria", "MARIA", "María so"]) {
         const found = await searchUsers(term, "u1");
 
         assert.deepEqual(found.map((user) => user.uid), ["u9"], term);

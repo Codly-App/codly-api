@@ -3,6 +3,7 @@
 import { mock } from "node:test";
 import { createDatabase } from "../../src/database/database";
 import type { Driver } from "../../src/database/driver";
+import { searchText } from "../../src/database/text";
 import type { Data } from "../../src/database/values";
 
 export function installFakeDatabase() {
@@ -26,7 +27,7 @@ export function installFakeDatabase() {
 
                 rows = rows
                     .filter(({ data }) =>
-                        String(data[field] ?? "").toLowerCase().startsWith(start.toLowerCase()),
+                        searchText(String(data[field] ?? "")).startsWith(searchText(start)),
                     )
                     .sort((a, b) => String(a.data[field]).localeCompare(String(b.data[field])));
             }

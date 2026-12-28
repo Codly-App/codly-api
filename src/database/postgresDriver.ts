@@ -2,6 +2,7 @@
 // Transações são serializáveis. A biblioteca é carregada com import(), pois a Vercel exige.
 import type postgres from "postgres";
 import type { Driver, Store } from "./driver";
+import { ACCENTED, PLAIN, searchText } from "./text";
 import { type Data, decode, encode } from "./values";
 
 const RETRY_CODES = ["40001", "40P01"];
@@ -27,11 +28,14 @@ function storeOn(sql: postgres.Sql): Store {
         async search(collection, { filters, prefix, order, max }) {
             const where = json(Object.fromEntries(filters));
             const direction = order?.[1] === "desc" ? sql`desc` : sql`asc`;
+            const name = prefix
+                ? sql`translate(lower(data ->> ${prefix[0]}::text), ${ACCENTED}, ${PLAIN})`
+                : sql``;
             const starting = prefix
-                ? sql`and starts_with(lower(data ->> ${prefix[0]}::text), lower(${prefix[1]}))`
+                ? sql`and starts_with(${name}, ${searchText(prefix[1])})`
                 : sql``;
             const sorted = prefix
-                ? sql`order by lower(data ->> ${prefix[0]}::text), id`
+                ? sql`order by ${name}, id`
                 : order
                 ? sql`and data ? ${order[0]}::text order by data -> ${order[0]}::text ${direction}, id`
                 : sql`order by id`;
