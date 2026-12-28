@@ -35,6 +35,18 @@ const COURSES: Record<string, { folder: string; units: string[] }> = {
         folder: "java",
         units: ["inicio", "variaveis", "decisoes", "lacos", "metodos", "classes"],
     },
+    "postgres-basico": {
+        folder: "postgres-basico",
+        units: ["inicio", "tipos", "dados", "consultas", "ordem", "regras"],
+    },
+    "postgres-intermediario": {
+        folder: "postgres-intermediario",
+        units: ["juncoes", "agregacao", "subconsultas", "cte", "funcoes", "modelagem"],
+    },
+    "postgres-avancado": {
+        folder: "postgres-avancado",
+        units: ["janelas", "indices", "transacoes", "jsonb", "plpgsql", "seguranca"],
+    },
     "sql-avancado": {
         folder: "sql-avancado",
         units: ["subconsultas", "joinsavancado", "casewhen", "janelas", "indices"],

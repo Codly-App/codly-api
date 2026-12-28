@@ -77,6 +77,33 @@ const courses = [
         requiredPlan: "pro",
         order: 7,
     },
+    {
+        id: "postgres-basico",
+        title: "PostgreSQL do zero",
+        description: "Tabelas, tipos, gravação e consultas no PostgreSQL.",
+        iconKey: "postgresql",
+        lessonsTotal: 24,
+        requiredPlan: "free",
+        order: 8,
+    },
+    {
+        id: "postgres-intermediario",
+        title: "PostgreSQL intermediário",
+        description: "Junções, agregações, CTEs, funções e modelagem.",
+        iconKey: "postgresql",
+        lessonsTotal: 24,
+        requiredPlan: "free",
+        order: 9,
+    },
+    {
+        id: "postgres-avancado",
+        title: "PostgreSQL avançado",
+        description: "Janelas, índices, transações, JSONB, triggers e segurança.",
+        iconKey: "postgresql",
+        lessonsTotal: 24,
+        requiredPlan: "pro",
+        order: 10,
+    },
 ];
 
 async function main() {

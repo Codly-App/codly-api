@@ -9,4 +9,7 @@ export const workloadHours: Record<string, number> = {
     "python-basico": 6,
     "html-css": 6,
     "java-basico": 6,
+    "postgres-basico": 6,
+    "postgres-intermediario": 6,
+    "postgres-avancado": 6,
 };

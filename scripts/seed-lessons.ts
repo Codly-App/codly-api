@@ -13,6 +13,9 @@ const COURSES: Record<string, string[]> = {
     "python-basico": ["inicio", "variaveis", "decisoes", "lacos", "funcoes", "colecoes"],
     "html-css": ["estrutura", "semantica", "seletores", "caixa", "flexbox", "responsivo"],
     "java-basico": ["inicio", "variaveis", "decisoes", "lacos", "metodos", "classes"],
+    "postgres-basico": ["inicio", "tipos", "dados", "consultas", "ordem", "regras"],
+    "postgres-intermediario": ["juncoes", "agregacao", "subconsultas", "cte", "funcoes", "modelagem"],
+    "postgres-avancado": ["janelas", "indices", "transacoes", "jsonb", "plpgsql", "seguranca"],
     "sql-avancado": ["subconsultas", "joinsavancado", "casewhen", "janelas", "indices"],
     "js-avancado": [
         "arraysavancado",
