@@ -1,6 +1,6 @@
 // Guarda cada coleção numa tabela do Postgres (Supabase), no esquema "codly".
-// Transações são serializáveis e repetidas quando duas gravações disputam o mesmo dado.
-import postgres from "postgres";
+// Transações são serializáveis. A biblioteca é carregada com import(), pois a Vercel exige.
+import type postgres from "postgres";
 import type { Driver, Store } from "./driver";
 import { type Data, decode, encode } from "./values";
 
@@ -44,16 +44,29 @@ function storeOn(sql: postgres.Sql): Store {
     };
 }
 
-export function createPostgresDriver(url: string): Driver {
+async function connect(url: string) {
+    const { default: create } = await import("postgres");
+
     // prepare: false é exigido pelo pooler de transações do Supabase.
-    const sql = postgres(url, { prepare: false, max: 5, idle_timeout: 20 });
+    return create(url, { prepare: false, max: 5, idle_timeout: 20 });
+}
+
+export function createPostgresDriver(url: string): Driver {
+    let client: ReturnType<typeof connect> | undefined;
+    const sql = () => (client ??= connect(url));
+    const store = async () => storeOn(await sql());
 
     return {
-        ...storeOn(sql),
+        read: async (collection, id) => (await store()).read(collection, id),
+        write: async (collection, id, data) => (await store()).write(collection, id, data),
+        remove: async (collection, id) => (await store()).remove(collection, id),
+        search: async (collection, search) => (await store()).search(collection, search),
         async transaction<T>(run: (store: Store) => Promise<T>) {
+            const database = await sql();
+
             for (let attempt = 1; ; attempt++) {
                 try {
-                    return (await sql.begin("isolation level serializable", (tx) =>
+                    return (await database.begin("isolation level serializable", (tx) =>
                         run(storeOn(tx as unknown as postgres.Sql)),
                     )) as T;
                 } catch (error) {
