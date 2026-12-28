@@ -6,29 +6,21 @@ import { rankingQuerySchema } from "../src/schemas/friends.schema";
 import { completeLessonBodySchema } from "../src/schemas/lessons.schema";
 
 describe("completeLessonBodySchema", () => {
-    it("aceita acertos coerentes", () => {
-        assert.deepEqual(completeLessonBodySchema.parse({ hits: 3, total: 4 }), {
-            hits: 3,
-            total: 4,
-        });
+    it("aceita respostas de todos os formatos", () => {
+        const body = { answers: ["a", ["a", "b"], 1, true] };
+
+        assert.deepEqual(completeLessonBodySchema.parse(body), body);
     });
 
-    it("recusa acertos maiores que o total", () => {
-        assert.throws(() => completeLessonBodySchema.parse({ hits: 5, total: 4 }));
+    it("recusa lista vazia, grande demais ou textos enormes", () => {
+        assert.throws(() => completeLessonBodySchema.parse({ answers: [] }));
+        assert.throws(() => completeLessonBodySchema.parse({ answers: Array(21).fill("a") }));
+        assert.throws(() => completeLessonBodySchema.parse({ answers: ["a".repeat(501)] }));
     });
 
-    it("recusa total zero, negativo ou acima de 20", () => {
-        assert.throws(() => completeLessonBodySchema.parse({ hits: 0, total: 0 }));
-        assert.throws(() => completeLessonBodySchema.parse({ hits: 0, total: 21 }));
-        assert.throws(() => completeLessonBodySchema.parse({ hits: -1, total: 4 }));
-    });
-
-    it("recusa números quebrados, textos e campos extras", () => {
-        assert.throws(() => completeLessonBodySchema.parse({ hits: 1.5, total: 4 }));
-        assert.throws(() => completeLessonBodySchema.parse({ hits: "3", total: 4 }));
-        assert.throws(() =>
-            completeLessonBodySchema.parse({ hits: 3, total: 4, xp: 9999 }),
-        );
+    it("recusa acertos prontos, XP e campos extras", () => {
+        assert.throws(() => completeLessonBodySchema.parse({ hits: 3, total: 4 }));
+        assert.throws(() => completeLessonBodySchema.parse({ answers: ["a"], xp: 9999 }));
     });
 });
 

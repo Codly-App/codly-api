@@ -30,6 +30,7 @@ if (!parsed.success) {
 
 export const env = {
     ...parsed.data,
+    TRUST_PROXY: process.env.VERCEL ? Math.max(parsed.data.TRUST_PROXY, 1) : parsed.data.TRUST_PROXY,
     CORS_ORIGINS: parsed.data.CORS_ORIGINS.split(",")
         .map((origin) => origin.trim())
         .filter(Boolean),

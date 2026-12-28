@@ -1,5 +1,5 @@
-// Regras de validação das rotas de lição: ids na URL e os acertos enviados pelo app.
-// Os acertos têm limite para ninguém ganhar bônus a mais.
+// Regras de validação das rotas de lição: ids na URL e as respostas enviadas pelo app.
+// Quem conta os acertos é a API; o app não informa quantos acertou.
 import { z } from "zod";
 import { xpRules } from "../config/xp";
 import { courseParamSchema } from "./courses.schema";
@@ -12,12 +12,16 @@ export const lessonParamSchema = courseParamSchema.extend({
         .regex(/^[A-Za-z0-9_-]+$/, "ID inválido."),
 });
 
-export const completeLessonBodySchema = z
-    .object({
-        hits: z.number().int().min(0),
-        total: z.number().int().min(1).max(xpRules.maxExercises),
-    })
-    .strict()
-    .refine((body) => body.hits <= body.total, "Acertos maiores que o total.");
+const text = z.string().max(500);
+const answerSchema = z.union([text, z.array(text).max(20), z.number().int(), z.boolean()]);
 
-export type CompleteLessonBody = z.infer<typeof completeLessonBodySchema>;
+export type Answer = z.infer<typeof answerSchema>;
+
+export const completeLessonBodySchema = z
+    .object({ answers: z.array(answerSchema).min(1).max(xpRules.maxExercises) })
+    .strict();
+
+export interface CompleteLessonBody {
+    hits: number;
+    total: number;
+}

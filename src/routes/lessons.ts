@@ -1,4 +1,4 @@
-// Rota que conclui uma lição. Recebe os acertos do aluno e devolve o XP ganho,
+// Rota que conclui uma lição. Corrige as respostas e devolve o XP ganho,
 // o nível e as conquistas novas.
 import { Router } from "express";
 import { HttpError } from "../errors/HttpError";
@@ -10,6 +10,7 @@ import {
 import { getLessonContent } from "../services/lessonContent.service";
 import { notifyUser } from "../services/push.service";
 import { recordDuoStudy } from "../services/duos.service";
+import { gradeLesson } from "../services/grading.service";
 import { completeLesson } from "../services/lessons.service";
 import { ensureUser } from "../services/users.service";
 
@@ -42,11 +43,8 @@ lessonsRouter.post(
 
         const { courseId, lessonId } = lessonParamSchema.parse(req.params);
 
-        const hasBody =
-            req.body && typeof req.body === "object" && Object.keys(req.body).length > 0;
-        const result = hasBody
-            ? completeLessonBodySchema.parse(req.body)
-            : undefined;
+        const { answers } = completeLessonBodySchema.parse(req.body);
+        const result = await gradeLesson(courseId, lessonId, answers);
 
         await ensureUser(user);
 
