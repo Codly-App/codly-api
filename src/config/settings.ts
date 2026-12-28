@@ -14,6 +14,7 @@ export const defaultSettings = {
         dailyGoalXp: levels.defaultDailyGoalXp as number,
         soundEffects: true,
         reduceMotion: false,
+        colorTheme: "purple" as string,
     },
     onboarding: {
         completed: false,
