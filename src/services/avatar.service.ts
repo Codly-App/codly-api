@@ -2,7 +2,7 @@
 // e, depois do envio, grava no perfil o endereço público da foto do próprio aluno.
 import { avatar, type AvatarContentType } from "../config/avatar";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { supabase } from "../config/supabase";
 import { HttpError } from "../errors/HttpError";
 import { isOwnAvatarPath, newAvatarPath } from "./avatarPath.service";

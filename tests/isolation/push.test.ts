@@ -2,9 +2,9 @@
 // e nada é enviado quando a opção está desligada ou quando não há aparelho cadastrado.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it, mock } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let tokens: typeof import("../../src/services/pushTokens.service");
 let push: typeof import("../../src/services/push.service");
 

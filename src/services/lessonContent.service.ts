@@ -1,7 +1,7 @@
 // Entrega o conteúdo de uma lição (texto e exercícios) só para quem pode fazê-la:
 // curso liberado no plano, curso ativo do próprio aluno e lição já liberada na trilha.
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { HttpError } from "../errors/HttpError";
 import { isLocked, requiredPlanOf } from "./courses.service";
 import { getUserPlan } from "./subscriptions.service";

@@ -1,6 +1,6 @@
 // Transforma o usuário em dados públicos, sem e-mail nem campos internos.
 
-import type { DocumentData } from "firebase-admin/firestore";
+import type { DocumentData } from "../database/values";
 
 export interface PublicUser {
     uid: string;

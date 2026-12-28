@@ -1,9 +1,9 @@
 // Sequência em dupla e missões com amigos: registra o estudo de cada um e lista as duplas.
 // O prêmio da missão é dado aos dois de uma vez, só uma vez por semana.
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "../database/values";
 import { duoRules } from "../config/duos";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { currentWeeklyXp, todayKey, weekKey } from "./day.service";
 import { duoId } from "./duoId";
 import { afterStudy, duoStreak, questOfWeek, weekProgress } from "./duoState";

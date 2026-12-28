@@ -2,9 +2,9 @@
 // ninguém que desligou o ranking (menos o próprio aluno) e o XP certo de cada período.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let getRanking: typeof import("../../src/services/ranking.service").getRanking;
 let weekKey: typeof import("../../src/services/day.service").weekKey;
 

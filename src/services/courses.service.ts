@@ -1,9 +1,9 @@
 // Lista os cursos com o que está bloqueado e ativa ou remove um curso do aluno.
 // As regras de plano e de limite são aplicadas aqui.
 
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { type PlanId, plans } from "../config/plans";
 import { HttpError } from "../errors/HttpError";
 import { getUserPlan, toPlanId } from "./subscriptions.service";

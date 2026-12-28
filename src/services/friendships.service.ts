@@ -1,8 +1,8 @@
 // Guarda e muda as amizades: pedidos, aceitar, recusar e desfazer.
 // Ao aceitar, os dois ganham a conquista de primeiro amigo.
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { HttpError } from "../errors/HttpError";
 import { grantAchievement } from "./achievementGrants.service";
 import { duoId } from "./duoId";

@@ -1,4 +1,4 @@
-// Nomes das coleções do Firestore, num só lugar.
+// Nomes das tabelas do banco, num só lugar.
 
 export const collections = {
     users: "users",
@@ -19,4 +19,5 @@ export const collections = {
     certificates: "certificates",
     reviews: "reviews",
     daily: "daily",
+    identities: "identities",
 } as const;

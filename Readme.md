@@ -10,13 +10,23 @@
 
 ## Sobre
 
-A **Codly API** é o servidor Node.js da plataforma de aprendizado gamificado de programação Codly. Ela é a única parte que acessa o banco de dados (Firebase Firestore), e o aplicativo (`codly-app`) conversa com ela por HTTP.
+A **Codly API** é o servidor Node.js da plataforma de aprendizado gamificado de programação Codly. Ela é a única parte que acessa o banco de dados (Postgres do Supabase), e o aplicativo (`codly-app`) conversa com ela por HTTP.
+
+## Banco e login
+
+- **Banco:** Postgres do Supabase, esquema `codly` (crie com `supabase/schema.sql` no SQL Editor). Cada tabela guarda um documento por linha, em `id` e `data` (jsonb). O esquema não é exposto pela API pública do Supabase.
+- **Login:** Supabase Auth (e-mail e senha, e Google). A tabela `identities` mantém o id antigo de quem veio do Firebase.
+- **Firebase:** só envia as notificações (Cloud Messaging).
+- **Cópia dos dados antigos:** `npx tsx scripts/migrate-from-firestore.ts` (só conta) e depois com `--gravar`.
+- **Backup:** o plano gratuito do Supabase não faz backup automático. Rode `scripts/backup.ts` com frequência ou assine o plano pago.
+
+As partes abaixo que citam Firestore ou a tabela `users` do Supabase descrevem a mesma estrutura de dados, agora nas tabelas do esquema `codly`.
 
 A API é responsável por:
 
-- Conferir quem é o usuário a partir do token de login do Firebase.
-- Criar e manter o usuário no Supabase e o perfil no Firestore na primeira vez que ele acessa.
-- Ler e gravar cursos, lições, progresso, XP, amigos e planos no Firestore.
+- Conferir quem é o usuário a partir do token de login do Supabase.
+- Criar e manter o perfil do aluno na primeira vez que ele acessa.
+- Ler e gravar cursos, lições, progresso, XP, amigos e planos.
 - Aplicar as regras de acesso por plano (gratuito e Pro) e o limite de cursos ao mesmo tempo.
 - Registrar erros em log e devolver mensagens amigáveis.
 
@@ -25,21 +35,12 @@ A API é responsável por:
 ## Como funciona
 
 ```
-App ──(login Google / e-mail)──> Firebase Auth ──> token
-App ──(Bearer token)──> Codly API ──(valida o token)──> Firebase Auth
-                             │
-                             ├──(Firebase Admin)──> Firestore
-                             └──(service_role)────> Supabase (tabela users)
+App ──(login Google / e-mail)──> Supabase Auth ──> token
+App ──(Bearer token)──> Codly API ──> Postgres (esquema codly) e Storage
+                             └──> Firebase Cloud Messaging (notificações)
 ```
 
-1. O usuário entra no app pelo Firebase Auth (Google ou e-mail e senha), e o Firebase devolve um token de acesso.
-2. O app envia o token em cada chamada protegida, no cabeçalho `Authorization: Bearer <token>`.
-3. O middleware `requireAuth` valida o token com o Firebase Admin (`verifyIdToken`) e guarda o usuário em `req.user`.
-4. Na primeira chamada autenticada (`GET /me`, `GET /me/summary` ou `/me/settings`), a API cria o usuário na tabela `users` do Supabase e, no Firestore, o perfil, as estatísticas (XP e sequência) e a assinatura (plano gratuito). Nas chamadas seguintes ela só devolve o perfil, e atualiza o último login no máximo uma vez por hora.
-5. As rotas leem ou gravam os dados do usuário no Firestore pelo Firebase Admin.
-6. Se o token faltar ou for inválido, a API responde `401`.
-
-**Decisão de segurança:** o login não é usado nas regras do Firebase. A API faz a ligação entre os serviços e concentra as regras de teste grátis, plano, XP e progresso. Por isso as regras de segurança do Firestore devem **negar todo acesso de cliente**: o Admin SDK, usado só aqui, ignora essas regras. A tabela `users` do Supabase também não aceita acesso do app, só da API.
+O middleware `requireAuth` confere o token do Supabase e descobre o id do aluno. A API concentra as regras de teste grátis, plano, XP e progresso.
 
 ## Tecnologias e bibliotecas
 
@@ -59,8 +60,9 @@ App ──(Bearer token)──> Codly API ──(valida o token)──> Firebase
 
 ### Serviços externos
 
-- `firebase-admin`: SDK de servidor com acesso total ao Firestore e verificação dos tokens do Firebase Auth.
-- `@supabase/supabase-js`: acessa a tabela `users` e o Storage de imagens do Supabase com a chave `service_role`.
+- `firebase-admin`: envia as notificações (e lê o banco antigo no script de cópia).
+- `postgres`: conexão direta com o banco, necessária para transações (o `supabase-js` não faz).
+- `@supabase/supabase-js`: confere o login e acessa o Storage de imagens com a chave `service_role`.
 
 ### Observabilidade
 
@@ -114,7 +116,7 @@ codly-api/
    ├─ services/
    │  ├─ users.service.ts
    │  ├─ usersSearch.service.ts
-   │  ├─ supabaseUsers.service.ts
+   │  ├─ identities.service.ts
    │  ├─ subscriptions.service.ts
    │  ├─ courses.service.ts
    │  ├─ summary.service.ts
@@ -149,16 +151,16 @@ codly-api/
 | `src/config/levels.ts` | Regras de nível e de meta diária: quantos XP vale cada nível (500), as metas aceitas (20, 50 e 100 XP), a meta padrão (50) e o fuso usado para contar o dia (Brasília). |
 | `src/config/achievements.ts` | As 8 conquistas (primeira lição, lição perfeita, 7 e 30 dias seguidos, 1000 XP, nível 5, curso concluído e primeiro amigo), com título e descrição. |
 | `.githooks/` e `.gitattributes` | Hooks do Git versionados: `pre-commit` (tipos) e `pre-push` (tipos, testes e build), que bloqueiam em qualquer branch. Ative uma vez por clone com `git config core.hooksPath .githooks`. O `.gitattributes` força final de linha LF nos hooks. Os scripts são `npm run check` e `npm run verify`. |
-| `tests/` | Testes automáticos (`npm test`, com `node:test` e `tsx`): regras de XP (acertos e meta do dia), datas (semana e sequência), conquistas e validações do que o app envia. Em `tests/isolation/` ficam os testes de isolamento (lições, amizades e ranking): provam que um aluno não lê nem altera dados de outro, que ninguém aceita pedido alheio e que a privacidade é respeitada. Eles usam um Firestore falso em memória (`tests/helpers/fakeFirestore.ts`, ligado com `mock.module`, por isso o `npm test` roda com `--experimental-test-module-mocks`). Não acessam Firebase nem Supabase, então rodam sem variáveis de ambiente e sem emulador. O que o falso não cobre: regras de segurança do Firestore e concorrência real de transações. A Action `.github/workflows/testes.yml` roda `tsc` e os testes em todo Pull Request para a `main`. |
+| `tests/` | Testes automáticos (`npm test`, com `node:test` e `tsx`): regras de XP (acertos e meta do dia), datas (semana e sequência), conquistas e validações do que o app envia. Em `tests/isolation/` ficam os testes de isolamento (lições, amizades e ranking): provam que um aluno não lê nem altera dados de outro, que ninguém aceita pedido alheio e que a privacidade é respeitada. Eles usam um banco falso em memória (`tests/helpers/fakeDatabase.ts`, ligado com `mock.module`, por isso o `npm test` roda com `--experimental-test-module-mocks`). Não acessam Firebase nem Supabase, então rodam sem variáveis de ambiente e sem emulador. O que o falso não cobre: regras de segurança do Firestore e concorrência real de transações. A Action `.github/workflows/testes.yml` roda `tsc` e os testes em todo Pull Request para a `main`. |
 | `src/services/achievementGrants.service.ts` | Dá uma conquista direto ao aluno (usado na primeira amizade). Fica separado de `achievements.service.ts` para as regras de conquista poderem ser testadas sem o banco. |
 | `src/config/xp.ts` | Regras de XP em um só lugar: multiplicador por taxa de acerto (100% = 1,5x, a partir de 60% = 1x, abaixo = 0,5x), bônus de 10 XP ao bater a meta do dia e o limite de 20 exercícios aceito no relato de acertos. |
 | `src/services/xp.service.ts` | `calculateXp` (XP base, bônus ou corte pelos acertos e bônus da meta do dia) e `dailyGoalOf` (a meta diária escolhida pelo aluno, ou a padrão). |
 | `src/config/settings.ts` | Valores padrão das configurações do usuário (privacidade, preferências e notificações), usados enquanto ele não mudou nada. |
 | `src/config/collections.ts` | Nomes das coleções do Firestore (`users`, `courses`, `progress`...) em um só lugar, para não repetir texto solto nas rotas. |
-| `src/config/firebase.ts` | Inicia o Firebase Admin e exporta o Firestore (`db`) e o Auth (`firebaseAuth`). |
+| `src/config/firebase.ts` | Inicia o Firebase Admin, só para as notificações. |
 | `src/config/supabase.ts` | Cria o cliente do Supabase com a chave `service_role`, usado na tabela `users` e no Storage. |
 | `src/errors/HttpError.ts` | Erro com código HTTP (`401`, `403`...), usado para responder com a mensagem certa. |
-| `src/middlewares/auth.ts` | `requireAuth`: valida o token do Firebase e preenche `req.user`. |
+| `src/middlewares/auth.ts` | `requireAuth`: confere o token do Supabase e preenche `req.user`. |
 | `src/middlewares/rateLimit.ts` | Limites de requisições: global por IP, falhas de login, por usuário e nas rotas que gravam dados. |
 | `src/middlewares/requestLogger.ts` | Registra método, rota, status e tempo de cada requisição, sem query string nem cabeçalhos. |
 | `src/middlewares/error.ts` | Resposta para rota inexistente (`404`) e tratamento central de erros (`400`, `401`, `403`, `413` e `500`), com log. |
@@ -179,7 +181,7 @@ codly-api/
 | `src/services/publicUser.service.ts` | Monta o usuário público (`uid`, `name`, `avatarUrl`), sem e-mail nem campos internos. |
 | `src/services/achievements.service.ts` | Decide quais conquistas o aluno acabou de ganhar (`newAchievements`) e lista todas marcando as que ele tem. |
 | `src/services/account.service.ts` | Exclui a conta: apaga progresso, amizades, perfil, estatísticas e assinatura no Firestore, a linha do Supabase e, por último, o login no Firebase Auth. Pode ser repetido se algum passo falhar. |
-| `src/services/supabaseUsers.service.ts` | Cria ou atualiza o usuário na tabela `users` do Supabase e devolve o seu `id`. |
+| `src/database/` | A camada do banco: coleções, buscas, transações e o driver do Postgres. |
 | `src/services/subscriptions.service.ts` | Descobre o plano que vale agora para o usuário (`getUserPlan`). Plano desconhecido, teste vencido ou assinatura inativa voltam para o gratuito. |
 | `src/services/courses.service.ts` | Lista os cursos com o progresso do usuário e o motivo da trava, e adiciona ou remove um curso conferindo o plano e o limite dentro de uma transação. |
 | `src/services/summary.service.ts` | Monta o resumo do aluno para a tela inicial e o perfil: plano, XP, nível, sequência, meta do dia (a escolhida nas preferências, ou 50 XP) cursos ativos (o curso mexido por último vem primeiro) e a lista de conquistas. Também marca o aluno como ativo (`lastActiveAt`, no máximo a cada 2 minutos), que é o que mostra "online" para os amigos. A sequência volta a 0 se o aluno não estudou ontem nem hoje, e o XP do dia só vale se for de hoje. |
@@ -352,6 +354,7 @@ As variáveis da seção abaixo precisam estar configuradas no painel da Vercel 
 | `CORS_ORIGINS` | Origens permitidas, separadas por vírgula. Inclui o app web e as origens do Capacitor (`capacitor://localhost` no iOS e `https://localhost` no Android). Obrigatório em produção. |
 | `SUPABASE_URL` | URL do projeto no Supabase. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave `service_role` do Supabase. |
+| `DATABASE_URL` | Conexão do Postgres (Supabase > Connect > Transaction pooler, porta 6543). |
 | `FIREBASE_PROJECT_ID` | ID do projeto no Firebase. |
 | `FIREBASE_CLIENT_EMAIL` | E-mail da conta de serviço do Firebase. |
 | `FIREBASE_PRIVATE_KEY` | Chave privada da conta de serviço do Firebase. |

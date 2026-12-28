@@ -1,8 +1,6 @@
-// Liga o Firebase Admin e entrega o banco (Firestore) e o login (Auth).
+// Liga o Firebase Admin, usado só para enviar as notificações.
 
 import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
 import { env } from "./env";
 
 if (getApps().length === 0) {
@@ -14,6 +12,3 @@ if (getApps().length === 0) {
         }),
     });
 }
-
-export const db = getFirestore();
-export const firebaseAuth = getAuth();

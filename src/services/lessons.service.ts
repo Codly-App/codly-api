@@ -1,8 +1,8 @@
 // Conclui uma lição: confere as regras, calcula o XP e grava progresso, XP,
 // sequência, meta do dia, XP da semana e conquistas de uma vez.
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { HttpError } from "../errors/HttpError";
 import { levelOf } from "../config/levels";
 import type { CompleteLessonBody } from "../schemas/lessons.schema";

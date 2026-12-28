@@ -1,9 +1,9 @@
 // Prova a revisão espaçada e o desafio diário, sem um aluno mexer no que é de outro.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let reviews: typeof import("../../src/services/reviews.service");
 let daily: typeof import("../../src/services/daily.service");
 let today: string;

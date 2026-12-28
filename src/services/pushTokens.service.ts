@@ -1,9 +1,9 @@
 // Guarda os códigos dos aparelhos do aluno que podem receber notificações.
 // Cada código fica em um documento próprio e só o dono consegue remover o seu.
 import { createHash } from "node:crypto";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 
 const tokens = () => db.collection(collections.pushTokens);
 

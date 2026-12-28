@@ -1,9 +1,9 @@
 // Prova as regras novas: protetor de sequência, erros para revisar, duplas e projetos guiados.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let day: typeof import("../../src/services/day.service");
 let mistakes: typeof import("../../src/services/mistakes.service");
 let duos: typeof import("../../src/services/duos.service");

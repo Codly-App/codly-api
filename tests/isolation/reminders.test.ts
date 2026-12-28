@@ -1,9 +1,9 @@
 // Prova que o lembrete diário só procura aparelhos da web e que a rota exige a senha certa.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let tokens: typeof import("../../src/services/pushTokens.service");
 let isCronCall: typeof import("../../src/routes/cron").isCronCall;
 

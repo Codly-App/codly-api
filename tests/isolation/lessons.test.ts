@@ -2,9 +2,9 @@
 // Também confere as barreiras: curso não ativo, lição pulada, curso Pro e repetição.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let completeLesson: typeof import("../../src/services/lessons.service").completeLesson;
 let HttpError: typeof import("../../src/errors/HttpError").HttpError;
 

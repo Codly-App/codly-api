@@ -1,19 +1,11 @@
 // Cria o aluno no primeiro acesso, guarda o último login e troca o nome.
-// Se um passo falhar, desfaz os anteriores para os bancos não divergirem.
 
-import {
-    type DocumentData,
-    FieldValue,
-    type Timestamp,
-    Timestamp as FirestoreTimestamp,
-} from "firebase-admin/firestore";
+import { type DocumentData, FieldValue, Timestamp } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { plans } from "../config/plans";
-import { firebaseAuth } from "../config/firebase";
 import { supabase } from "../config/supabase";
 import { HttpError } from "../errors/HttpError";
-import { syncSupabaseUser } from "./supabaseUsers.service";
 
 type AuthUser = NonNullable<Express.Request["user"]>;
 
@@ -34,7 +26,7 @@ function toProfile(userId: string, data: DocumentData) {
 function needsSync(current: DocumentData | undefined) {
     const lastSyncAt: Timestamp | undefined = current?.lastSyncAt;
 
-    if (!current?.supabaseUserId || !lastSyncAt) return true;
+    if (!lastSyncAt) return true;
 
     return Date.now() - lastSyncAt.toMillis() > SYNC_INTERVAL_MS;
 }
@@ -55,14 +47,6 @@ export async function ensureUser(authUser: AuthUser) {
     if (!authUser.email) {
         throw new HttpError(400, "Sua conta não tem e-mail cadastrado.");
     }
-
-    const supabaseUserId = await syncSupabaseUser({
-        uid: authUser.id,
-        email: authUser.email,
-        emailVerified: authUser.emailVerified,
-        name: authUser.name,
-        picture: authUser.picture,
-    });
 
     await db.runTransaction(async (tx) => {
         const [userDoc, statsDoc, subscriptionDoc] = await Promise.all([
@@ -86,7 +70,6 @@ export async function ensureUser(authUser: AuthUser) {
             {
                 ...onlyOnCreate,
                 userId: authUser.id,
-                supabaseUserId,
                 email: authUser.email,
                 lastSyncAt: FieldValue.serverTimestamp(),
             },
@@ -108,7 +91,7 @@ export async function ensureUser(authUser: AuthUser) {
                 userId: authUser.id,
                 plan: plans.defaultPlan,
                 status: plans.trialStatus,
-                trialEndsAt: FirestoreTimestamp.fromMillis(
+                trialEndsAt: Timestamp.fromMillis(
                     Date.now() + plans.trialDays * DAY_MS,
                 ),
                 updatedAt: FieldValue.serverTimestamp(),
@@ -125,51 +108,13 @@ export async function updateUserName(authUser: AuthUser, name: string) {
 
     const userRef = db.collection(collections.users).doc(authUser.id);
 
-    const [userDoc, supabaseRow] = await Promise.all([
-        userRef.get(),
-        supabase
-            .from("users")
-            .select("name")
-            .eq("firebase_uid", authUser.id)
-            .single(),
-    ]);
+    await userRef.set({ nome: name, name }, { merge: true });
 
-    if (supabaseRow.error) throw supabaseRow.error;
+    const updated = await supabase.auth.admin.updateUserById(authUser.authId, {
+        user_metadata: { full_name: name },
+    });
 
-    const before = userDoc.data();
-    const undo: Array<() => PromiseLike<unknown>> = [];
-
-    try {
-        const updated = await supabase
-            .from("users")
-            .update({ name })
-            .eq("firebase_uid", authUser.id)
-            .select("id")
-            .single();
-
-        if (updated.error) throw updated.error;
-
-        undo.push(() =>
-            supabase
-                .from("users")
-                .update({ name: supabaseRow.data.name })
-                .eq("firebase_uid", authUser.id),
-        );
-
-        await userRef.set({ nome: name, name }, { merge: true });
-
-        undo.push(() =>
-            userRef.set(
-                { nome: before?.nome ?? "", name: before?.name ?? "" },
-                { merge: true },
-            ),
-        );
-
-        await firebaseAuth.updateUser(authUser.id, { displayName: name });
-    } catch (error) {
-        await Promise.allSettled(undo.map((fn) => fn()));
-        throw error;
-    }
+    if (updated.error) throw updated.error;
 
     const saved = await userRef.get();
 

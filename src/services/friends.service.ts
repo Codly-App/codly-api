@@ -1,8 +1,8 @@
 // Monta a lista de amigos com XP, nível, XP da semana e sequência.
 // Respeita o que cada pessoa escondeu na privacidade.
-import type { DocumentData, Timestamp } from "firebase-admin/firestore";
+import type { DocumentData, Timestamp } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { levelOf, levels } from "../config/levels";
 import { currentStreak, currentWeeklyXp } from "./day.service";
 import { getLinks } from "./friendships.service";

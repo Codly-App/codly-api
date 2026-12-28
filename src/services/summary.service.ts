@@ -1,8 +1,8 @@
 // Monta o resumo do aluno: XP, nível, XP da semana, sequência, meta do dia,
 // conquistas e cursos ativos.
-import { FieldValue, type Timestamp } from "firebase-admin/firestore";
+import { FieldValue, type Timestamp } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { levelOf, levels } from "../config/levels";
 import { listAchievements } from "./achievements.service";
 import {

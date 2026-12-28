@@ -1,8 +1,8 @@
-// Grava no Firestore a lista de cursos do app (nome, ícone, plano e total de lições).
+// Grava no banco a lista de cursos do app (nome, ícone, plano e total de lições).
 // Rode de novo sempre que um curso novo for criado ou mudar.
 
 import { collections } from "../src/config/collections";
-import { db } from "../src/config/firebase";
+import { db } from "../src/config/database";
 
 const courses = [
     {

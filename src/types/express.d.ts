@@ -6,7 +6,7 @@ declare global {
             user?: {
                 id: string;
                 email?: string;
-                emailVerified: boolean;
+                authId: string;
                 name?: string;
                 picture?: string;
             };

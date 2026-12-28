@@ -2,9 +2,9 @@
 // volta como concluída, só para aquele aluno, e uma nova gravação não apaga o que já estava salvo.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let settings: typeof import("../../src/services/settings.service");
 let schema: typeof import("../../src/schemas/settings.schema");
 

@@ -1,8 +1,8 @@
 // Lê e grava as opções do aluno (privacidade, preferências e notificações).
 
-import type { DocumentData } from "firebase-admin/firestore";
+import type { DocumentData } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { defaultSettings } from "../config/settings";
 import type { UpdateSettingsInput } from "../schemas/settings.schema";
 

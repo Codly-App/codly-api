@@ -1,7 +1,7 @@
 // Lista o histórico de estudo do aluno: cada lição concluída, com XP, acertos e data.
 // Só devolve dados do próprio aluno, da mais recente para a mais antiga.
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 
 function millisOf(value: unknown): number {
     return value && typeof (value as { toMillis?: unknown }).toMillis === "function"

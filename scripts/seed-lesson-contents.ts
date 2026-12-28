@@ -1,9 +1,9 @@
-// Grava no Firestore o texto e os exercícios de cada lição, lidos dos arquivos JSON do app.
+// Grava no banco o texto e os exercícios de cada lição, lidos dos arquivos JSON do app.
 // A API entrega esse conteúdo só a quem pode fazer a lição. Rode de novo ao corrigir qualquer texto.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { collections } from "../src/config/collections";
-import { db } from "../src/config/firebase";
+import { db } from "../src/config/database";
 
 const root = resolve(
     process.env.APP_LESSONS_DIR ??

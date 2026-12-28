@@ -2,9 +2,9 @@
 // ninguém desfaz amizade alheia e a privacidade de cada pessoa é respeitada.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let friendships: typeof import("../../src/services/friendships.service");
 let listFriends: typeof import("../../src/services/friends.service").listFriends;
 let HttpError: typeof import("../../src/errors/HttpError").HttpError;

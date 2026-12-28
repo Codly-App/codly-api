@@ -1,7 +1,7 @@
 // Monta o ranking por XP, entre amigos ou geral, da semana ou de sempre.
 // Quem desligou o ranking na privacidade não aparece.
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { levelOf } from "../config/levels";
 import { currentWeeklyXp } from "./day.service";
 import { getLinks } from "./friendships.service";

@@ -1,7 +1,7 @@
-// Grava no Firestore a lista de lições de cada curso (ordem, tipo e XP).
+// Grava no banco a lista de lições de cada curso (ordem, tipo e XP).
 // Os ids e a ordem são os mesmos das trilhas do app. Rode de novo sempre que uma lição nova for criada.
 import { collections } from "../src/config/collections";
-import { db } from "../src/config/firebase";
+import { db } from "../src/config/database";
 
 const LESSON_XP = 10;
 const CHALLENGE_XP = 25;

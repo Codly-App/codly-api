@@ -1,7 +1,7 @@
 // Guarda quais exercícios o aluno errou, para revisar depois. Só o próprio aluno vê os seus.
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 
 const docOf = (userId: string, courseId: string, lessonId: string) =>
     db.collection(collections.mistakes).doc(`${userId}_${courseId}_${lessonId}`);

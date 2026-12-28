@@ -1,5 +1,5 @@
 // Contas da dupla: sequência dos dias em que os dois estudaram e andamento da missão da semana.
-import type { DocumentData } from "firebase-admin/firestore";
+import type { DocumentData } from "../database/values";
 import { duoRules } from "../config/duos";
 import { todayKey, weekKey, yesterdayKey } from "./day.service";
 

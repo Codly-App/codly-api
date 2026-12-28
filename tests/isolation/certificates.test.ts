@@ -1,9 +1,9 @@
 // Prova que o certificado só sai para quem concluiu, uma vez, e que o código não expõe o aluno.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let service: typeof import("../../src/services/certificates.service");
 
 before(async () => {

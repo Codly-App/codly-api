@@ -82,7 +82,7 @@ meRouter.delete("/me", writeLimiter, async (req, res) => {
         throw new HttpError(401, "Token não informado.");
     }
 
-    await deleteAccount(user.id);
+    await deleteAccount(user.id, user.authId);
 
     res.status(204).end();
 });

@@ -1,7 +1,7 @@
 // Envia o lembrete diário de estudo para quem usa o app pelo navegador (PWA).
 // No app nativo o próprio celular agenda o lembrete, então ele fica de fora daqui.
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { todayKey, toDayKey } from "./day.service";
 import { notifyUser } from "./push.service";
 import { listUsersWithWebPush } from "./pushTokens.service";

@@ -1,7 +1,7 @@
 // Andamento dos projetos guiados: uma etapa por vez, e o XP é dado só ao terminar, uma vez.
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { type ProjectId, projectRules } from "../config/projects";
 import { HttpError } from "../errors/HttpError";
 import { currentWeeklyXp, weekKey } from "./day.service";

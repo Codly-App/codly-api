@@ -1,10 +1,9 @@
-// Exporta os dados dos alunos (Firestore e tabela users do Supabase) para arquivos JSON na pasta backups/.
+// Exporta os dados dos alunos (banco no Supabase) para arquivos JSON na pasta backups/.
 // Não apaga nem altera nada no banco. A pasta backups/ tem dados pessoais: guarde em local seguro e fora do Git.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "../src/database/values";
 import { collections } from "../src/config/collections";
-import { db } from "../src/config/firebase";
-import { supabase } from "../src/config/supabase";
+import { db } from "../src/config/database";
 
 const EXPORTED = [
     collections.users,
@@ -19,6 +18,7 @@ const EXPORTED = [
     collections.certificates,
     collections.reviews,
     collections.daily,
+    collections.identities,
 ];
 
 function plain(value: unknown): unknown {
@@ -46,13 +46,6 @@ async function main() {
         writeFileSync(`${folder}/${name}.json`, JSON.stringify(docs, null, 2));
         console.log(`${name}: ${docs.length} documentos`);
     }
-
-    const { data, error } = await supabase.from("users").select("*");
-
-    if (error) throw error;
-
-    writeFileSync(`${folder}/supabase-users.json`, JSON.stringify(data, null, 2));
-    console.log(`supabase users: ${data.length} linhas`);
     console.log(`Backup salvo em ${folder}`);
 }
 

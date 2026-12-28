@@ -1,9 +1,9 @@
 // Desafio diário: o mesmo para todos, um por dia. Dá XP uma vez e monta o ranking de hoje.
 // Fica na frente quem acertou com menos tentativas e, no empate, quem resolveu primeiro.
-import { FieldValue, type Timestamp } from "firebase-admin/firestore";
+import { FieldValue, type Timestamp } from "../database/values";
 import { collections } from "../config/collections";
 import { dailyRules } from "../config/daily";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { HttpError } from "../errors/HttpError";
 import { currentWeeklyXp, todayKey, weekKey } from "./day.service";
 import { toPublicUser } from "./publicUser.service";

@@ -1,6 +1,6 @@
 // Cuida de datas no horário de Brasília: dia de hoje, ontem e início da semana.
 // Usado na sequência diária e no XP da semana.
-import type { DocumentData, Timestamp } from "firebase-admin/firestore";
+import type { DocumentData, Timestamp } from "../database/values";
 import { levels } from "../config/levels";
 import { streakRules } from "../config/streak";
 

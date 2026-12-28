@@ -2,9 +2,9 @@
 // curso ativo do próprio aluno, plano certo e lição já liberada na trilha.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let getLessonContent: typeof import("../../src/services/lessonContent.service").getLessonContent;
 let HttpError: typeof import("../../src/errors/HttpError").HttpError;
 

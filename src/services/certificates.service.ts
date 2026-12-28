@@ -1,9 +1,9 @@
 // Certificados de conclusão: só sai para quem terminou todas as lições do curso.
 // Cada um tem um código difícil de adivinhar, que qualquer pessoa usa para conferir se é verdadeiro.
 import { createHash, randomBytes } from "node:crypto";
-import { FieldValue, type Timestamp } from "firebase-admin/firestore";
+import { FieldValue, type Timestamp } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { workloadHours } from "../config/workload";
 import { HttpError } from "../errors/HttpError";
 import { toPublicUser } from "./publicUser.service";

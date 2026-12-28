@@ -1,8 +1,8 @@
 // Revisão espaçada: escolhe lições já concluídas que estão na hora de rever.
 // Lição concluída que nunca foi revista também entra. Cada aluno só vê e altera as suas.
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { reviewRules } from "../config/reviews";
 import { HttpError } from "../errors/HttpError";
 import { addDays, todayKey } from "./day.service";

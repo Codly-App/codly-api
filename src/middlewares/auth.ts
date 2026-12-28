@@ -1,15 +1,12 @@
-// Confere o token de login (Firebase) de cada pedido e identifica o aluno.
+// Confere o token de login (Supabase) de cada pedido e identifica o aluno.
 
 import type { NextFunction, Request, Response } from "express";
-import { firebaseAuth } from "../config/firebase";
 import { security } from "../config/security";
+import { supabase } from "../config/supabase";
 import { HttpError } from "../errors/HttpError";
+import { findUserId } from "../services/identities.service";
 
-export async function requireAuth(
-    req: Request,
-    _res: Response,
-    next: NextFunction,
-) {
+export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
     const header = req.headers.authorization;
 
     if (!header?.startsWith("Bearer ")) {
@@ -22,19 +19,22 @@ export async function requireAuth(
         throw new HttpError(401, "Token inválido ou expirado.");
     }
 
-    try {
-        const decoded = await firebaseAuth.verifyIdToken(token);
+    const { data, error } = await supabase.auth.getClaims(token);
+    const claims = data?.claims;
 
-        req.user = {
-            id: decoded.uid,
-            email: decoded.email,
-            emailVerified: decoded.email_verified ?? false,
-            name: decoded.name,
-            picture: decoded.picture,
-        };
-    } catch {
+    if (error || !claims?.sub || claims.role !== "authenticated") {
         throw new HttpError(401, "Token inválido ou expirado.");
     }
+
+    const profile = claims.user_metadata ?? {};
+
+    req.user = {
+        id: await findUserId(claims.sub),
+        authId: claims.sub,
+        email: claims.email,
+        name: profile.full_name ?? profile.name,
+        picture: profile.avatar_url ?? profile.picture,
+    };
 
     next();
 }

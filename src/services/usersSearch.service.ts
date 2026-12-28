@@ -1,8 +1,8 @@
 // Busca pessoas pelo nome e mostra o vínculo de amizade com quem buscou.
 
-import type { DocumentData } from "firebase-admin/firestore";
+import type { DocumentData } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { getLinks, type Relation, relationOf } from "./friendships.service";
 import { type PublicUser, toPublicUser } from "./publicUser.service";
 import { privacyOf } from "./settings.service";
@@ -21,9 +21,7 @@ export async function searchUsers(
         db.collection(collections.users).doc(term).get(),
         db
             .collection(collections.users)
-            .orderBy("nome")
-            .startAt(term)
-            .endAt(`${term}`)
+            .startsWith("nome", term)
             .limit(20)
             .get(),
         getLinks(currentUid),

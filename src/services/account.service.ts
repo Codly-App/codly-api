@@ -1,9 +1,9 @@
 // Apaga a conta do aluno e todos os dados dele: banco, fotos e login.
 
 import { collections } from "../config/collections";
-import { db, firebaseAuth } from "../config/firebase";
-import { supabase } from "../config/supabase";
+import { db } from "../config/database";
 import { deleteAvatars } from "./avatar.service";
+import { deleteLogin } from "./identities.service";
 import { deletePushTokens } from "./pushTokens.service";
 
 async function deleteWhere(collection: string, field: string, value: string) {
@@ -18,7 +18,7 @@ async function deleteWhere(collection: string, field: string, value: string) {
     await batch.commit();
 }
 
-export async function deleteAccount(userId: string) {
+export async function deleteAccount(userId: string, authId: string) {
     await Promise.all([
         deleteWhere(collections.progress, "userId", userId),
         deleteWhere(collections.history, "userId", userId),
@@ -38,18 +38,5 @@ export async function deleteAccount(userId: string) {
         db.collection(collections.subscriptions).doc(userId).delete(),
     ]);
 
-    const removed = await supabase
-        .from("users")
-        .delete()
-        .eq("firebase_uid", userId);
-
-    if (removed.error) throw removed.error;
-
-    try {
-        await firebaseAuth.deleteUser(userId);
-    } catch (error) {
-        if ((error as { code?: string }).code !== "auth/user-not-found") {
-            throw error;
-        }
-    }
+    await deleteLogin(userId, authId);
 }

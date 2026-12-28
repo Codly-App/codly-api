@@ -2,9 +2,9 @@
 // da mais recente para a mais antiga, e que concluir uma lição grava uma entrada.
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, it } from "node:test";
-import { installFakeFirestore } from "../helpers/fakeFirestore";
+import { installFakeDatabase } from "../helpers/fakeDatabase";
 
-const fake = installFakeFirestore();
+const fake = installFakeDatabase();
 let listHistory: typeof import("../../src/services/history.service").listHistory;
 let completeLesson: typeof import("../../src/services/lessons.service").completeLesson;
 

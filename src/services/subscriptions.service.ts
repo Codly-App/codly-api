@@ -1,8 +1,8 @@
 // Descobre o plano que vale agora para o aluno: gratuito ou Pro.
 
-import type { Timestamp } from "firebase-admin/firestore";
+import type { Timestamp } from "../database/values";
 import { collections } from "../config/collections";
-import { db } from "../config/firebase";
+import { db } from "../config/database";
 import { type PlanId, plans } from "../config/plans";
 
 export function toPlanId(value: unknown): PlanId | null {

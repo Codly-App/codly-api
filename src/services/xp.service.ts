@@ -1,6 +1,6 @@
 // Calcula o XP de uma lição: valor base, bônus ou corte pelos acertos
 // e bônus da meta do dia. Também descobre a meta diária do aluno.
-import type { DocumentData } from "firebase-admin/firestore";
+import type { DocumentData } from "../database/values";
 import { levels } from "../config/levels";
 import { xpRules } from "../config/xp";
 
