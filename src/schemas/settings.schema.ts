@@ -27,7 +27,17 @@ export const updateSettingsSchema = z
                 dailyGoalXp: dailyGoal,
                 soundEffects: z.boolean(),
                 reduceMotion: z.boolean(),
-                colorTheme: z.enum(["purple", "blue", "green", "gray", "yellow"]),
+                colorTheme: z.enum([
+                    "purple",
+                    "blue",
+                    "green",
+                    "gray",
+                    "yellow",
+                    "cyberpunk",
+                    "sunset",
+                    "ocean",
+                    "crimson",
+                ]),
             })
             .partial()
             .strict(),

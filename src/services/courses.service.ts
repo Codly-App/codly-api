@@ -71,6 +71,7 @@ export async function listCourses(userId: string) {
                 title: data.title ?? "",
                 description: data.description ?? "",
                 iconKey: data.iconKey ?? "",
+                version: data.version ?? "",
                 lessonsTotal,
                 lessonsDone: Math.min(progress?.lessonsDone ?? 0, lessonsTotal),
                 enrolled,

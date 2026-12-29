@@ -75,5 +75,5 @@ export async function getTutorKnowledge(userId: string, courseId: string) {
         }
     });
 
-    return { courseId, courseName: String(course.name ?? ""), chunks };
+    return { courseId, courseName: String(course.title ?? ""), chunks };
 }

@@ -17,7 +17,7 @@ const status = (code: number) => (error: unknown) =>
     error instanceof HttpError && error.status === code;
 
 function seed(requiredPlan = "free") {
-    fake.seed("courses", "c", { published: true, requiredPlan, name: "Curso" });
+    fake.seed("courses", "c", { published: true, requiredPlan, title: "Curso" });
 
     for (const [n, order] of [["l1", 1], ["l2", 2]] as const) {
         fake.seed("lessons", `c_${n}`, {
@@ -44,6 +44,7 @@ describe("conhecimento do tutor", () => {
     it("entrega a teoria das lições já liberadas", async () => {
         const result = await getTutorKnowledge("A", "c");
 
+        assert.equal(result.courseName, "Curso");
         assert.equal(result.chunks.length, 1);
         assert.equal(result.chunks[0].lessonId, "l1");
         assert.equal(result.chunks[0].text, "texto l1");
