@@ -38,6 +38,14 @@ export const updateSettingsSchema = z
                     "ocean",
                     "crimson",
                 ]),
+                avatarFrame: z.enum([
+                    "auto",
+                    "none",
+                    "bronze",
+                    "prata",
+                    "ouro",
+                    "diamante",
+                ]),
             })
             .partial()
             .strict(),

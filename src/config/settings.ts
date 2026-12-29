@@ -16,6 +16,7 @@ export const defaultSettings = {
         soundEffects: true,
         reduceMotion: false,
         colorTheme: "purple" as string,
+        avatarFrame: "auto" as string,
     },
     onboarding: {
         completed: false,
