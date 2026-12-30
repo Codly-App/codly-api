@@ -34,9 +34,10 @@ export const updateSettingsSchema = z
                     "gray",
                     "yellow",
                     "cyberpunk",
-                    "sunset",
-                    "ocean",
-                    "crimson",
+                    "reino",
+                    "aurora",
+                    "floresta",
+                    "inferno",
                 ]),
                 avatarFrame: z.enum([
                     "auto",
